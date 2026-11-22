@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block content %}
+<section class="stat-strip" aria-label="Rezumu">
+  <div class="stat">
+    <span class="stat-label">Kompañia rejistu</span>
+    <span class="stat-value">{{ total_kompanha }}</span>
+    <a class="stat-note" href="{% url 'kompanha:list' %}">Haree lista</a>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Ekipamentu</span>
+    <span class="stat-value">{{ total_ekipamentu }}</span>
+    <span class="stat-note">Total folin US$ {{ valor_ekipamentu|floatformat:2|intcomma }}</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Matéria prima</span>
+    <span class="stat-value">{{ total_materia }}</span>
+    <span class="stat-note">Total folin US$ {{ valor_materia|floatformat:2|intcomma }}</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Produsaun</span>
+    <span class="stat-value">{{ total_produsaun }}</span>
+    <span class="stat-note">Total produsaun ano US$ {{ valor_produsaun|floatformat:2|intcomma }}</span>
+  </div>
+</section>
+
+<div class="row g-4">
+  <div class="col-xl-7">
+    <section class="panel h-100">
+      <div class="panel-head">
+        <h2 class="panel-title">Kompañia foun</h2>
+        <a href="{% url 'kompanha:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta kompañia</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Naran kompañia</th><th>Nu. TIN</th><th>Atividade</th><th>Fatin</th></tr></thead>
+          <tbody>
+          {% for k in kompanha_foun %}
+            <tr>
+              <td><a class="row-link" href="{{ k.get_absolute_url }}">{{ k.naran_kompanha }}</a></td>
+              <td>{{ k.nu_tin }}</td>
+              <td><span class="tag">{{ k.atividade }}</span></td>
+              <td>{{ k.fatin.suco }}, {{ k.fatin.aldeia }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="empty">Seidauk iha kompañia rejistu.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-xl-5">
+    <section class="panel h-100">
+      <div class="panel-head"><h2 class="panel-title">Kompañia tuir atividade</h2></div>
+      <div class="panel-body">
+        {% for a in atividade_stats %}
+        <div class="bar-row">
+          <div class="bar-label"><span>{{ a.atividade }}</span><strong>{{ a.total }}</strong></div>
+          <div class="bar-track" role="presentation"><div class="bar-fill" style="width: {{ a.pct }}%"></div></div>
+        </div>
+        {% empty %}
+        <p class="empty">Seidauk iha atividade rejistu.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

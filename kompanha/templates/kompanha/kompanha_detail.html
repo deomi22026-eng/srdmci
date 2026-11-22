@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load humanize static %}
+{% block content %}
+<section class="panel mb-4">
+  <div class="panel-head">
+    <h2 class="panel-title">{{ object.naran_kompanha }}</h2>
+    <div class="d-flex gap-2">
+      <a href="{% url 'kompanha:list' %}" class="btn btn-light">Fila ba lista</a>
+      <a href="{% url 'kompanha:update' object.pk %}" class="btn btn-primary"><i class="bi bi-pencil"></i> Edita</a>
+    </div>
+  </div>
+  <div class="panel-body">
+    <dl class="detail-grid">
+      <div><dt>Nu. TIN</dt><dd>{{ object.nu_tin }}</dd></div>
+      <div><dt>Data estabelesimentu</dt><dd>{{ object.tinan|date:"d/m/Y" }}</dd></div>
+      <div><dt>Nu. kontaktu</dt><dd>{{ object.nu_kontaktu }}</dd></div>
+      <div><dt>Negosiante</dt><dd>{{ object.negosiante }}</dd></div>
+      <div><dt>Atividade</dt><dd>{{ object.atividade }}</dd></div>
+      <div><dt>Fatin</dt><dd>{{ object.fatin }}</dd></div>
+      <div class="span-all"><dt>Observasaun</dt><dd>{{ object.obs|default:"—"|linebreaksbr }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="panel mb-4">
+  <div class="panel-head">
+    <h2 class="panel-title">Ekipamentu</h2>
+    <a href="{% url 'ekipamentos:create' %}?kompanha={{ object.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta ekipamentu</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Deskrisaun</th><th class="num">Total unit/set</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
+      <tbody>
+      {% for e in ekipamentos %}{% include "ekipamentos/_rows.html" with e=e show_kompanha=False %}
+      {% empty %}
+        <tr><td colspan="5" class="empty">Seidauk iha ekipamentu ba kompañia ne'e.</td></tr>
+      {% endfor %}
+      </tbody>
+      {% if ekipamentos %}<tfoot><tr><td colspan="3">Total</td><td class="num">{{ total_ekipamentu|floatformat:2|intcomma }}</td><td></td></tr></tfoot>{% endif %}
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2 class="panel-title">Matéria prima</h2>
+    <a href="{% url 'materia_prima:create' %}?kompanha={{ object.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta matéria prima</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Tipu</th><th>Orijen</th><th class="num">Total unit</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
+      <tbody>
+      {% for m in materias %}{% include "materia_prima/_rows.html" with m=m show_kompanha=False %}
+      {% empty %}
+        <tr><td colspan="6" class="empty">Seidauk iha matéria prima ba kompañia ne'e.</td></tr>
+      {% endfor %}
+      </tbody>
+      {% if materias %}<tfoot><tr><td colspan="4">Total</td><td class="num">{{ total_materia|floatformat:2|intcomma }}</td><td></td></tr></tfoot>{% endif %}
+    </table>
+  </div>
+</section>
+<section class="panel mt-4">
+  <div class="panel-head">
+    <h2 class="panel-title">Produsaun</h2>
+    <a href="{% url 'produsaun:create' %}?kompanha={{ object.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta produsaun</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Tipu produtu</th><th>Merkadu lokál</th><th>Suportasaun</th><th class="num">Total unit/set</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
+      <tbody>
+      {% for p in produsaun %}{% include "produsaun/_rows.html" with p=p show_kompanha=False %}
+      {% empty %}
+        <tr><td colspan="7" class="empty">Seidauk iha produsaun ba kompañia ne'e.</td></tr>
+      {% endfor %}
+      </tbody>
+      {% if produsaun %}<tfoot><tr><td colspan="5">Total</td><td class="num">{{ total_produsaun|floatformat:2|intcomma }}</td><td></td></tr></tfoot>{% endif %}
+    </table>
+  </div>
+</section>
+{% include "partials/_quick_modal.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/quick-add.js' %}"></script>
+{% endblock %}

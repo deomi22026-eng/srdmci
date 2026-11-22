@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <form method="get" class="search-form" role="search">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buka…" aria-label="Buka">
+    </form>
+    <a href="{% url url_create %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Aumenta {{ singular|lower }}</a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>{% for label, field in columns %}<th>{{ label }}</th>{% endfor %}<th class="col-actions">Aksaun</th></tr>
+      </thead>
+      <tbody>
+      {% for obj in object_list %}
+        <tr>
+          {% for label, field in columns %}<td>{{ obj|attr:field }}</td>{% endfor %}
+          <td class="col-actions">
+            <a class="icon-btn" href="{% url url_update obj.pk %}" title="Edita" aria-label="Edita {{ obj }}"><i class="bi bi-pencil"></i></a>
+            <a class="icon-btn danger" href="{% url url_delete obj.pk %}" title="Hamoos" aria-label="Hamoos {{ obj }}"><i class="bi bi-trash3"></i></a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="{{ columns|length|add:1 }}" class="empty">{% if q %}La hetan rezultadu ba “{{ q }}”.{% else %}Seidauk iha dadus.{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+</section>
+{% endblock %}

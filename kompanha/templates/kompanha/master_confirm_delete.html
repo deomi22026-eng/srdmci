@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+{% url url_list as cancel %}
+{% include "partials/_confirm_delete.html" with cancel_url=cancel label=object warning="Dadus ne'e labele hamoos se kompañia balun uza hela." %}
+{% endblock %}

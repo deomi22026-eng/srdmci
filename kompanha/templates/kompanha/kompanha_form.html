@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+{% url 'kompanha:list' as cancel %}
+{% include "partials/_form_panel.html" with cancel_url=cancel %}
+{% include "partials/_quick_modal.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/quick-add.js' %}"></script>
+{% endblock %}

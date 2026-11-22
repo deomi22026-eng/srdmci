@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+{% url 'kompanha:list' as cancel %}
+{% include "partials/_confirm_delete.html" with cancel_url=cancel label=object.naran_kompanha warning="Ekipamentu, matéria prima no produsaun ne'ebé liga ba kompañia ne'e mós sei hamoos." %}
+{% endblock %}

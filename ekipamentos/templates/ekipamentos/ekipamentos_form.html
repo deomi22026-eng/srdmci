@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+{% url 'ekipamentos:list' as cancel %}
+{% include "partials/_form_panel.html" with cancel_url=cancel %}
+{% endblock %}

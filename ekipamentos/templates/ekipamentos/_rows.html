@@ -1,0 +1,37 @@
+{% load humanize %}
+{% with extras=e.presu_adisional.all %}
+<tr class="row-main{% if extras %} has-extra{% endif %}">
+  <td>{{ e.deskrisaun_ekip }}{% if e.obs %}<div class="cell-note">{{ e.obs }}</div>{% endif %}</td>
+  {% if show_kompanha %}<td><a class="row-link" href="{{ e.kompanha.get_absolute_url }}">{{ e.kompanha }}</a></td>{% endif %}
+  <td class="num">{{ e.total_unit }}</td>
+  <td class="num">{{ e.presu|floatformat:2|intcomma }}</td>
+  <td class="num">{% if extras %}{{ e.total_base|floatformat:2|intcomma }}{% else %}{{ e.total_ano|floatformat:2|intcomma }}{% endif %}</td>
+  <td class="col-actions">
+    <button type="button" class="icon-btn" data-quick-add
+            data-url="{% url 'ekipamentos:presu_create' e.pk %}"
+            data-title="Aumenta presu seluk: {{ e.deskrisaun_ekip }}"
+            title="Aumenta presu seluk" aria-label="Aumenta presu seluk ba {{ e.deskrisaun_ekip }}"><i class="bi bi-cash-coin"></i></button>
+    <a class="icon-btn" href="{% url 'ekipamentos:update' e.pk %}" title="Edita" aria-label="Edita {{ e.deskrisaun_ekip }}"><i class="bi bi-pencil"></i></a>
+    <a class="icon-btn danger" href="{% url 'ekipamentos:delete' e.pk %}" title="Hamoos" aria-label="Hamoos {{ e.deskrisaun_ekip }}"><i class="bi bi-trash3"></i></a>
+  </td>
+</tr>
+{% for x in extras %}
+<tr class="row-extra">
+  <td><i class="bi bi-arrow-return-right"></i> Presu seluk{% if x.obs %}<div class="cell-note">{{ x.obs }}</div>{% endif %}</td>
+  {% if show_kompanha %}<td></td>{% endif %}
+  <td class="num">{{ x.total_unit }}</td>
+  <td class="num">{{ x.presu|floatformat:2|intcomma }}</td>
+  <td class="num">{{ x.total|floatformat:2|intcomma }}</td>
+  <td class="col-actions">
+    <a class="icon-btn danger" href="{% url 'ekipamentos:presu_delete' x.pk %}" title="Hamoos presu seluk" aria-label="Hamoos presu seluk {{ x.presu }}"><i class="bi bi-trash3"></i></a>
+  </td>
+</tr>
+{% endfor %}
+{% if extras %}
+<tr class="row-sum">
+  <td colspan="{% if show_kompanha %}4{% else %}3{% endif %}" class="num">Total ano · {{ e.deskrisaun_ekip }}</td>
+  <td class="num">{{ e.total_ano|floatformat:2|intcomma }}</td>
+  <td></td>
+</tr>
+{% endif %}
+{% endwith %}

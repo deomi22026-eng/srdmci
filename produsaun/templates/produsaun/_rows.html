@@ -1,0 +1,41 @@
+{% load humanize %}
+{% with extras=p.presu_adisional.all %}
+<tr class="row-main{% if extras %} has-extra{% endif %}">
+  <td>{{ p.tipos_prod }}{% if p.obs %}<div class="cell-note">{{ p.obs }}</div>{% endif %}</td>
+  <td>{{ p.merkadu_lokal }}</td>
+  <td>{% if p.suportasaun %}<span class="tag">Sin</span>{% else %}<span class="tag tag-muted">Lae</span>{% endif %}</td>
+  {% if show_kompanha %}<td><a class="row-link" href="{{ p.kompanha.get_absolute_url }}">{{ p.kompanha }}</a></td>{% endif %}
+  <td class="num">{{ p.total_unit }}</td>
+  <td class="num">{{ p.presu|floatformat:2|intcomma }}</td>
+  <td class="num">{% if extras %}{{ p.total_base|floatformat:2|intcomma }}{% else %}{{ p.total_prod_ano|floatformat:2|intcomma }}{% endif %}</td>
+  <td class="col-actions">
+    <button type="button" class="icon-btn" data-quick-add
+            data-url="{% url 'produsaun:presu_create' p.pk %}"
+            data-title="Aumenta presu seluk: {{ p.tipos_prod }}"
+            title="Aumenta presu seluk" aria-label="Aumenta presu seluk ba {{ p.tipos_prod }}"><i class="bi bi-cash-coin"></i></button>
+    <a class="icon-btn" href="{% url 'produsaun:update' p.pk %}" title="Edita" aria-label="Edita {{ p.tipos_prod }}"><i class="bi bi-pencil"></i></a>
+    <a class="icon-btn danger" href="{% url 'produsaun:delete' p.pk %}" title="Hamoos" aria-label="Hamoos {{ p.tipos_prod }}"><i class="bi bi-trash3"></i></a>
+  </td>
+</tr>
+{% for x in extras %}
+<tr class="row-extra">
+  <td><i class="bi bi-arrow-return-right"></i> Presu seluk{% if x.obs %}<div class="cell-note">{{ x.obs }}</div>{% endif %}</td>
+  <td></td>
+  <td></td>
+  {% if show_kompanha %}<td></td>{% endif %}
+  <td class="num">{{ x.total_unit }}</td>
+  <td class="num">{{ x.presu|floatformat:2|intcomma }}</td>
+  <td class="num">{{ x.total|floatformat:2|intcomma }}</td>
+  <td class="col-actions">
+    <a class="icon-btn danger" href="{% url 'produsaun:presu_delete' x.pk %}" title="Hamoos presu seluk" aria-label="Hamoos presu seluk {{ x.presu }}"><i class="bi bi-trash3"></i></a>
+  </td>
+</tr>
+{% endfor %}
+{% if extras %}
+<tr class="row-sum">
+  <td colspan="{% if show_kompanha %}6{% else %}5{% endif %}" class="num">Total produksaun ano · {{ p.tipos_prod }}</td>
+  <td class="num">{{ p.total_prod_ano|floatformat:2|intcomma }}</td>
+  <td></td>
+</tr>
+{% endif %}
+{% endwith %}

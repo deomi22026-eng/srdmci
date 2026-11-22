@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <form method="get" class="search-form" role="search">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buka matéria prima ka kompañia…" aria-label="Buka">
+    </form>
+    <a href="{% url 'materia_prima:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Aumenta matéria prima</a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tipu matéria prima</th><th>Orijen</th><th>Kompañia</th><th class="num">Total unit</th>
+          <th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for m in object_list %}{% include "materia_prima/_rows.html" with m=m show_kompanha=True %}
+      {% empty %}
+        <tr><td colspan="7" class="empty">{% if q %}La hetan rezultadu ba “{{ q }}”.{% else %}Seidauk iha matéria prima rejistu.{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+</section>
+{% include "partials/_quick_modal.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/quick-add.js' %}"></script>
+{% endblock %}

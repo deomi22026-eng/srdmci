@@ -1,0 +1,18 @@
+<div class="modal fade" id="quickAddModal" tabindex="-1" aria-labelledby="quickAddTitle" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="quickAddTitle"></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Taka"></button>
+      </div>
+      <form id="quickAddForm" novalidate>
+        {% csrf_token %}
+        <div class="modal-body" id="quickAddBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Kansela</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Rai</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+<section class="panel panel-narrow">
+  <form method="post">
+    {% csrf_token %}
+    <div class="panel-body">
+      <p class="confirm-lead">Ita-boot iha serteza atu hamoos <strong>{{ label }}</strong>?</p>
+      {% if warning %}<p class="text-muted mb-0">{{ warning }}</p>{% endif %}
+    </div>
+    <div class="panel-foot">
+      <a href="{{ cancel_url }}" class="btn btn-light">Kansela</a>
+      <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i> Hamoos</button>
+    </div>
+  </form>
+</section>

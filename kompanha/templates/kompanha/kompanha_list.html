@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <form method="get" class="search-form" role="search">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="{{ q }}" class="form-control"
+             placeholder="Buka naran kompañia, TIN, negosiante…" aria-label="Buka">
+    </form>
+    <a href="{% url 'kompanha:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Aumenta kompañia</a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Naran kompañia</th><th>Nu. TIN</th><th>Negosiante</th>
+          <th>Atividade</th><th>Fatin</th><th class="col-actions">Aksaun</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for k in object_list %}
+        <tr>
+          <td><a class="row-link" href="{{ k.get_absolute_url }}">{{ k.naran_kompanha }}</a></td>
+          <td>{{ k.nu_tin }}</td>
+          <td>{{ k.negosiante }}</td>
+          <td><span class="tag">{{ k.atividade }}</span></td>
+          <td>{{ k.fatin.suco }}, {{ k.fatin.aldeia }}</td>
+          <td class="col-actions">
+            <a class="icon-btn" href="{{ k.get_absolute_url }}" title="Detalle" aria-label="Detalle {{ k.naran_kompanha }}"><i class="bi bi-eye"></i></a>
+            <a class="icon-btn" href="{% url 'kompanha:update' k.pk %}" title="Edita" aria-label="Edita {{ k.naran_kompanha }}"><i class="bi bi-pencil"></i></a>
+            <a class="icon-btn danger" href="{% url 'kompanha:delete' k.pk %}" title="Hamoos" aria-label="Hamoos {{ k.naran_kompanha }}"><i class="bi bi-trash3"></i></a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="empty">{% if q %}La hetan rezultadu ba “{{ q }}”.{% else %}Seidauk iha kompañia rejistu.{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+</section>
+{% endblock %}

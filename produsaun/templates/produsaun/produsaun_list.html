@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <form method="get" class="search-form" role="search">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buka produtu, merkadu ka kompañia…" aria-label="Buka">
+    </form>
+    <a href="{% url 'produsaun:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Aumenta produsaun</a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tipu produtu</th><th>Merkadu lokál</th><th>Suportasaun</th><th>Kompañia</th>
+          <th class="num">Total unit/set</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th>
+          <th class="col-actions">Aksaun</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for p in object_list %}{% include "produsaun/_rows.html" with p=p show_kompanha=True %}
+      {% empty %}
+        <tr><td colspan="8" class="empty">{% if q %}La hetan rezultadu ba “{{ q }}”.{% else %}Seidauk iha produsaun rejistu.{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+</section>
+{% include "partials/_quick_modal.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/quick-add.js' %}"></script>
+{% endblock %}

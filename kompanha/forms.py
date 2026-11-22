@@ -1,0 +1,71 @@
+from django import forms
+
+from core.forms import BootstrapModelForm
+
+from .models import Atividade, PostuAdministrativo, Kompanha, Negosiante
+from django.urls import reverse
+
+
+class NegosianteForm(BootstrapModelForm):
+    class Meta:
+        model = Negosiante
+        fields = ["naran_negosiante"]
+
+
+class FatinForm(BootstrapModelForm):
+    class Meta:
+        model = PostuAdministrativo
+        fields = ["postu", "suco"]
+
+
+class AtividadeForm(BootstrapModelForm):
+    class Meta:
+        model = Atividade
+        fields = ["atividade"]
+        error_messages = {"atividade": {"unique": "Atividade ne'e iha ona."}}
+
+
+class KompanhaForm(BootstrapModelForm):
+    # rough bounding box of Timor-Leste
+    LAT_RANGE = (-9.55, -8.05)
+    LNG_RANGE = (124.0, 127.4)
+
+    class Meta:
+        model = Kompanha
+        fields = [
+            "naran_kompanha", "nu_tin", "tinan", "nu_kontaktu",
+            "negosiante", "postu_adm", "aldeia", "atividade",
+            "latitude", "longitude", "obs",
+        ]
+        widgets = {
+            "tinan": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "obs": forms.Textarea(attrs={"rows": 3}),
+            "latitude": forms.NumberInput(attrs={"step": "any", "placeholder": "-8.556900"}),
+            "longitude": forms.NumberInput(attrs={"step": "any", "placeholder": "125.560300"}),
+        }
+        error_messages = {"nu_tin": {"unique": "Nu. TIN ne'e rejistu ona ba kompañia seluk."}}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["negosiante"].empty_label = "Hili negosiante"
+        self.fields["postu_adm"].empty_label = "Hili fatin"
+        self.fields["atividade"].empty_label = "Hili atividade"
+        self.quick_add = {
+            "negosiante": {...},         
+            "postu_adm": {                # key must match the field name
+                "url": reverse("kompanha:fatin_quick"),
+                "title": "Rejistu fatin foun",
+                "label": "fatin",
+            },
+        }
+
+    def clean(self):
+        data = super().clean()
+        lat, lng = data.get("latitude"), data.get("longitude")
+        if (lat is None) != (lng is None):
+            raise forms.ValidationError("Latitude no longitude tenke prense hamutuk.")
+        if lat is not None:
+            if not (self.LAT_RANGE[0] <= lat <= self.LAT_RANGE[1] and
+                    self.LNG_RANGE[0] <= lng <= self.LNG_RANGE[1]):
+                raise forms.ValidationError("Koordenada ne'e iha li'ur husi Timor-Leste.")
+        return data

@@ -1,0 +1,39 @@
+{% load humanize %}
+{% with extras=m.presu_adisional.all %}
+<tr class="row-main{% if extras %} has-extra{% endif %}">
+  <td>{{ m.tipo_materia }}{% if m.obs %}<div class="cell-note">{{ m.obs }}</div>{% endif %}</td>
+  <td><span class="tag">{{ m.origin_materia }}</span></td>
+  {% if show_kompanha %}<td><a class="row-link" href="{{ m.kompanha.get_absolute_url }}">{{ m.kompanha }}</a></td>{% endif %}
+  <td class="num">{{ m.unit }}</td>
+  <td class="num">{{ m.presu|floatformat:2|intcomma }}</td>
+  <td class="num">{% if extras %}{{ m.total_base|floatformat:2|intcomma }}{% else %}{{ m.total_prod_ano|floatformat:2|intcomma }}{% endif %}</td>
+  <td class="col-actions">
+    <button type="button" class="icon-btn" data-quick-add
+            data-url="{% url 'materia_prima:presu_create' m.pk %}"
+            data-title="Aumenta presu seluk: {{ m.tipo_materia }}"
+            title="Aumenta presu seluk" aria-label="Aumenta presu seluk ba {{ m.tipo_materia }}"><i class="bi bi-cash-coin"></i></button>
+    <a class="icon-btn" href="{% url 'materia_prima:update' m.pk %}" title="Edita" aria-label="Edita {{ m.tipo_materia }}"><i class="bi bi-pencil"></i></a>
+    <a class="icon-btn danger" href="{% url 'materia_prima:delete' m.pk %}" title="Hamoos" aria-label="Hamoos {{ m.tipo_materia }}"><i class="bi bi-trash3"></i></a>
+  </td>
+</tr>
+{% for x in extras %}
+<tr class="row-extra">
+  <td><i class="bi bi-arrow-return-right"></i> Presu seluk{% if x.obs %}<div class="cell-note">{{ x.obs }}</div>{% endif %}</td>
+  <td></td>
+  {% if show_kompanha %}<td></td>{% endif %}
+  <td class="num">{{ x.unit }}</td>
+  <td class="num">{{ x.presu|floatformat:2|intcomma }}</td>
+  <td class="num">{{ x.total|floatformat:2|intcomma }}</td>
+  <td class="col-actions">
+    <a class="icon-btn danger" href="{% url 'materia_prima:presu_delete' x.pk %}" title="Hamoos presu seluk" aria-label="Hamoos presu seluk {{ x.presu }}"><i class="bi bi-trash3"></i></a>
+  </td>
+</tr>
+{% endfor %}
+{% if extras %}
+<tr class="row-sum">
+  <td colspan="{% if show_kompanha %}5{% else %}4{% endif %}" class="num">Total produksaun ano · {{ m.tipo_materia }}</td>
+  <td class="num">{{ m.total_prod_ano|floatformat:2|intcomma }}</td>
+  <td></td>
+</tr>
+{% endif %}
+{% endwith %}

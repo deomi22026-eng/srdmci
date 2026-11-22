@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+{% url 'materia_prima:list' as cancel %}
+{% include "partials/_confirm_delete.html" with cancel_url=cancel label=object warning="Total produksaun ano matéria prima sei atualiza automátiku." %}
+{% endblock %}
