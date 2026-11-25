@@ -49,6 +49,7 @@ class Kompanha(models.Model):
     nu_tin = models.CharField("Nu. TIN", max_length=7, unique=True)
     tinan = models.DateField("Data Estabelesimentu")
     nu_kontaktu = models.CharField("Nu. Kontaktu", max_length=8)
+    atividade = models.ForeignKey(Atividade, on_delete=models.CASCADE)
     obs = models.TextField("Observasaun", blank=True)
     negosiante = models.ForeignKey(Negosiante, on_delete=models.PROTECT, verbose_name="Negosiante")
     postu_adm = models.ForeignKey(PostuAdministrativo, on_delete=models.PROTECT, verbose_name="Fatin")

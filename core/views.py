@@ -99,7 +99,7 @@ class DashboardView(ModuleMixin, TemplateView):
             valor_materia=MateriaPrima.objects.aggregate(t=Sum("total_prod_ano"))["t"] or 0,
             total_produsaun=Produsaun.objects.count(),
             valor_produsaun=Produsaun.objects.aggregate(t=Sum("total_prod_ano"))["t"] or 0,
-            kompanha_foun=Kompanha.objects.select_related("atividade", "fatin").order_by("-id")[:5],
+            kompanha_foun=Kompanha.objects.select_related("atividade", "postu_adm").order_by("-id")[:5],
             atividade_stats=stats,
         )
         return ctx

@@ -13,18 +13,17 @@ from django.urls import reverse
 from django.views.generic import CreateView, DetailView
 
 
-# ───────────── Kompañia ─────────────
 class KompanhaListView(SearchListView):
     model = Kompanha
     menu = "kompanha"
     page_title = "Lista kompañia"
     search_fields = [
         "naran_kompanha", "nu_tin", "negosiante__naran_negosiante",
-        "atividade__atividade", "fatin__postu", "fatin__suco", "fatin__aldeia",
+        "atividade__atividade", "postu_adm__postu", "postu_adm__suco", "aldeia",
     ]
 
     def get_queryset(self):
-        return super().get_queryset().select_related("negosiante", "fatin", "atividade")
+        return super().get_queryset().select_related("negosiante", "postu_adm", "atividade")
 
 
 class KompanhaDetailView(ModuleMixin, DetailView):
@@ -33,7 +32,7 @@ class KompanhaDetailView(ModuleMixin, DetailView):
     page_title = "Detalle kompañia"
 
     def get_queryset(self):
-        return super().get_queryset().select_related("negosiante", "fatin", "atividade")
+        return super().get_queryset().select_related("negosiante", "postu_adm", "atividade")
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
