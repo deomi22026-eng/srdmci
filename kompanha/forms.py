@@ -54,8 +54,12 @@ class KompanhaForm(BootstrapModelForm):
         })
         self.fields["atividade"].empty_label = "Hili atividade"
         self.quick_add = {
-            "negosiante": {...},         
-            "postu_adm": {                # key must match the field name
+            "negosiante": {
+                "url": reverse("kompanha:negosiante_quick"),
+                "title": "Rejistu negosiante foun",
+                "label": "negosiante",
+            },
+            "postu_adm": {
                 "url": reverse("kompanha:fatin_quick"),
                 "title": "Rejistu fatin foun",
                 "label": "Postu-Suco",

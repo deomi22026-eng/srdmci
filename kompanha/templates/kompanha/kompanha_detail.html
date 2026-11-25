@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize static l10n %}
 {% load humanize static %}
 {% block content %}
 <section class="panel mb-4">
@@ -16,11 +17,24 @@
       <div><dt>Nu. kontaktu</dt><dd>{{ object.nu_kontaktu }}</dd></div>
       <div><dt>Negosiante</dt><dd>{{ object.negosiante }}</dd></div>
       <div><dt>Atividade</dt><dd>{{ object.atividade }}</dd></div>
-      <div><dt>Fatin</dt><dd>{{ object.fatin }}</dd></div>
+      <div><dt>Postu-Suco</dt><dd>{{ object.postu_adm.postu }}, {{ object.postu_adm.suco }}</dd></div>
+      <div><dt>Aldeia</dt><dd>{{ object.aldeia|default:"—" }}</dd></div>
+      {% if object.has_coord %}
+      <div><dt>Koordenada</dt><dd>{{ object.latitude|unlocalize }}, {{ object.longitude|unlocalize }}</dd></div>
+      {% endif %}
       <div class="span-all"><dt>Observasaun</dt><dd>{{ object.obs|default:"—"|linebreaksbr }}</dd></div>
     </dl>
   </div>
 </section>
+
+{% if object.has_coord %}
+<section class="panel mb-4">
+  <div class="panel-head"><h2 class="panel-title">Fatin iha mapa</h2></div>
+  <div class="panel-body">
+    <div id="detailMap" style="height:320px;border-radius:8px;border:1px solid #dee2e6;"></div>
+  </div>
+</section>
+{% endif %}
 
 <section class="panel mb-4">
   <div class="panel-head">
@@ -81,5 +95,36 @@
 {% endblock %}
 
 {% block scripts %}
+<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map-common.js' %}"></script>
+{% if object.has_coord %}
+<script>
+(function () {
+  var el = document.getElementById("detailMap");
+  if (!el || !window.L) return;
+
+  var pos = [{{ object.latitude|unlocalize }}, {{ object.longitude|unlocalize }}];
+  var map = L.map(el).setView(pos, 16);
+
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 19,
+  attribution: "Tiles &copy; Esri",
+}).addTo(map);
+
+  var pin = L.divIcon({
+    className: "coord-pin",
+    html: '<i class="bi bi-geo-alt-fill"></i>',
+    iconSize: [34, 34],
+    iconAnchor: [17, 34],
+  });
+  L.marker(pos, { icon: pin }).addTo(map);
+})();
+</script>
+<style>
+  .coord-pin{background:none;border:0;color:#dc3545;font-size:34px;line-height:1;
+    text-shadow:0 1px 3px rgba(0,0,0,.4);}
+</style>
+{% endif %}
 <script src="{% static 'js/quick-add.js' %}"></script>
 {% endblock %}

@@ -25,11 +25,9 @@
   lngCol.parentNode.insertBefore(col, lngCol.nextSibling);
 
   var msg = document.getElementById("coordMsg");
-  var map = L.map("coordMap", { maxBounds: BOUNDS.pad(0.1), minZoom: 7 });
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "&copy; OpenStreetMap contributors",
-  }).addTo(map);
+  var map = L.map(el).setView(pos, 16);
+  MapCommon.tileLayer().addTo(map);
+  L.marker(pos, { icon: MapCommon.pinIcon() }).addTo(map);
 
   var marker = null;
 

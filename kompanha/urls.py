@@ -28,4 +28,7 @@ urlpatterns = [
     path("atividade/foun/", v.AtividadeCreateView.as_view(), name="atividade_create"),
     path("atividade/<int:pk>/edita/", v.AtividadeUpdateView.as_view(), name="atividade_update"),
     path("atividade/<int:pk>/hamoos/", v.AtividadeDeleteView.as_view(), name="atividade_delete"),
+    
+    path("negosiante/quick/", v.NegosianteQuickCreateView.as_view(), name="negosiante_quick"),
+    path("fatin/quick/", v.FatinQuickCreateView.as_view(), name="fatin_quick"),
 ]
