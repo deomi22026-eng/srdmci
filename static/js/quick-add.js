@@ -64,6 +64,7 @@
               return;
             }
             current.select.add(new Option(data.label, data.id, true, true));
+            current.select.dispatchEvent(new Event("change", { bubbles: true }));
             current.select.classList.remove("is-invalid");
             modal.hide();
           });

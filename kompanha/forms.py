@@ -48,14 +48,17 @@ class KompanhaForm(BootstrapModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["negosiante"].empty_label = "Hili negosiante"
-        self.fields["postu_adm"].empty_label = "Hili fatin"
+        self.fields["postu_adm"].widget.attrs.update({
+            "data-use-select2": "true",
+            "data-placeholder": "Postu - Suco",
+        })
         self.fields["atividade"].empty_label = "Hili atividade"
         self.quick_add = {
             "negosiante": {...},         
             "postu_adm": {                # key must match the field name
                 "url": reverse("kompanha:fatin_quick"),
                 "title": "Rejistu fatin foun",
-                "label": "fatin",
+                "label": "Postu-Suco",
             },
         }
 

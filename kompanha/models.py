@@ -52,7 +52,7 @@ class Kompanha(models.Model):
     atividade = models.ForeignKey(Atividade, on_delete=models.CASCADE)
     obs = models.TextField("Observasaun", blank=True)
     negosiante = models.ForeignKey(Negosiante, on_delete=models.PROTECT, verbose_name="Negosiante")
-    postu_adm = models.ForeignKey(PostuAdministrativo, on_delete=models.PROTECT, verbose_name="Fatin")
+    postu_adm = models.ForeignKey(PostuAdministrativo, on_delete=models.PROTECT, verbose_name="Postu-Suco")
     aldeia = models.CharField("Aldeia", max_length=100, blank=True, default="")
     latitude = models.DecimalField(
         "Latitude", max_digits=9, decimal_places=6, null=True, blank=True,
