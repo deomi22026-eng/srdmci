@@ -6,9 +6,9 @@
   if (!window.L) { console.warn("coord-picker: Leaflet seidauk karga"); return; }
   if (!window.MapCommon) { console.warn("coord-picker: map-common.js seidauk karga"); return; }
 
-  // Timor-Leste bounds (hanesan ho KompanhaForm) no sentru default (Dili)
+  // Timor-Leste bounds (hanesan ho KompanhaForm) no sentru default (COVALIMA)
   var BOUNDS = L.latLngBounds([-9.55, 124.0], [-8.05, 127.4]);
-  var DILI = [-8.5569, 125.5603];
+  var COVALIMA = [-9.26667, 125.25000];
 
   // Kria kontainer mapa depois longitude
   var col = document.createElement("div");
@@ -67,8 +67,8 @@
     return true;
   }
 
-  // Estadu inisiál: edit = tau pin iha koordenada ne'ebé iha; foun = Dili
-  if (!fromInputs()) map.setView(DILI, 12);
+  // Estadu inisiál: edit = tau pin iha koordenada ne'ebé iha; foun = COVALIMA
+  if (!fromInputs()) map.setView(COVALIMA, 12);
 
   map.on("click", function (e) { place(e.latlng, true); });
 
