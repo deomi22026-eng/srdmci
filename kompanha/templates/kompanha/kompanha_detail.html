@@ -13,7 +13,7 @@
   <div class="panel-body">
     <dl class="detail-grid">
       <div><dt>Nu. TIN</dt><dd>{{ object.nu_tin }}</dd></div>
-      <div><dt>Data estabelesimentu</dt><dd>{{ object.tinan|date:"d/m/Y" }}</dd></div>
+      <div><dt>Tinan Harii</dt><dd>{{ object.tinan }}</dd></div>
       <div><dt>Nu. kontaktu</dt><dd>{{ object.nu_kontaktu }}</dd></div>
       <div><dt>Negosiante</dt><dd>{{ object.negosiante }}</dd></div>
       <div><dt>Atividade</dt><dd>{{ object.atividade }}</dd></div>
@@ -38,12 +38,12 @@
 
 <section class="panel mb-4">
   <div class="panel-head">
-    <h2 class="panel-title">Ekipamentu</h2>
+    <h2 class="panel-title">Deskrisaun Ekipamentos Operasional</h2>
     <a href="{% url 'ekipamentos:create' %}?kompanha={{ object.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta ekipamentu</a>
   </div>
   <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>Deskrisaun</th><th class="num">Total unit/set</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
+      <thead><tr><th>Deskrisaun Makina Ekipamento</th><th class="num">Total unit/set</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
       <tbody>
       {% for e in ekipamentos %}{% include "ekipamentos/_rows.html" with e=e show_kompanha=False %}
       {% empty %}
@@ -57,12 +57,12 @@
 
 <section class="panel">
   <div class="panel-head">
-    <h2 class="panel-title">Matéria prima</h2>
+    <h2 class="panel-title">Deskrisaun Matéria prima</h2>
     <a href="{% url 'materia_prima:create' %}?kompanha={{ object.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta matéria prima</a>
   </div>
   <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>Tipu</th><th>Orijen</th><th class="num">Total unit</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
+      <thead><tr><th>Tipu Matéria Prima</th><th>Orijen</th><th class="num">Total unit</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
       <tbody>
       {% for m in materias %}{% include "materia_prima/_rows.html" with m=m show_kompanha=False %}
       {% empty %}
@@ -75,7 +75,7 @@
 </section>
 <section class="panel mt-4">
   <div class="panel-head">
-    <h2 class="panel-title">Produsaun</h2>
+    <h2 class="panel-title">Deskrisaun Produsaun</h2>
     <a href="{% url 'produsaun:create' %}?kompanha={{ object.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta produsaun</a>
   </div>
   <div class="table-wrap">
@@ -102,23 +102,12 @@
 <script>
 (function () {
   var el = document.getElementById("detailMap");
-  if (!el || !window.L) return;
+  if (!el || !window.L || !window.MapCommon) return;
 
   var pos = [{{ object.latitude|unlocalize }}, {{ object.longitude|unlocalize }}];
   var map = L.map(el).setView(pos, 16);
-
-L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
-  maxZoom: 19,
-  attribution: "Tiles &copy; Esri",
-}).addTo(map);
-
-  var pin = L.divIcon({
-    className: "coord-pin",
-    html: '<i class="bi bi-geo-alt-fill"></i>',
-    iconSize: [34, 34],
-    iconAnchor: [17, 34],
-  });
-  L.marker(pos, { icon: pin }).addTo(map);
+  MapCommon.addBaseMap(map);
+  L.marker(pos, { icon: MapCommon.pinIcon() }).addTo(map);
 })();
 </script>
 <style>

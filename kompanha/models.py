@@ -47,7 +47,7 @@ class Kompanha(models.Model):
     id = models.BigAutoField(primary_key=True)
     naran_kompanha = models.CharField("Naran Kompañia", max_length=50)
     nu_tin = models.CharField("Nu. TIN", max_length=7, unique=True)
-    tinan = models.DateField("Data Estabelesimentu")
+    tinan = models.CharField(max_length=4, null=False, verbose_name="Tinan Harii")
     nu_kontaktu = models.CharField("Nu. Kontaktu", max_length=8)
     atividade = models.ForeignKey(Atividade, on_delete=models.CASCADE)
     obs = models.TextField("Observasaun", blank=True)

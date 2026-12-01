@@ -4,6 +4,7 @@ from core.forms import BootstrapModelForm
 
 from .models import Atividade, PostuAdministrativo, Kompanha, Negosiante
 from django.urls import reverse
+from datetime import date  
 
 
 class NegosianteForm(BootstrapModelForm):
@@ -38,7 +39,7 @@ class KompanhaForm(BootstrapModelForm):
             "latitude", "longitude", "obs",
         ]
         widgets = {
-            "tinan": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "tinan": forms.TextInput(attrs={"inputmode": "numeric","maxlength": 4,"pattern": "[0-9]{4}","placeholder": "2020",}),
             "obs": forms.Textarea(attrs={"rows": 3}),
             "latitude": forms.NumberInput(attrs={"step": "any", "placeholder": "-8.556900"}),
             "longitude": forms.NumberInput(attrs={"step": "any", "placeholder": "125.560300"}),
@@ -76,3 +77,12 @@ class KompanhaForm(BootstrapModelForm):
                     self.LNG_RANGE[0] <= lng <= self.LNG_RANGE[1]):
                 raise forms.ValidationError("Koordenada ne'e iha li'ur husi Timor-Leste.")
         return data
+    
+
+    def clean_tinan(self):
+        value = (self.cleaned_data.get("tinan") or "").strip()
+        if not value.isdigit() or len(value) != 4:
+            raise forms.ValidationError("Hakerek tinan ho digitu 4 (ex: 2020).")
+        if not (1900 <= int(value) <= date.today().year):
+            raise forms.ValidationError(f"Tinan tenke entre 1900 no {date.today().year}.")
+        return value

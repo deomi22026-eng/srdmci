@@ -28,7 +28,7 @@
 
   var msg = document.getElementById("coordMsg");
   var map = L.map("coordMap", { maxBounds: BOUNDS.pad(0.1), minZoom: 7 });
-  MapCommon.tileLayer().addTo(map);
+  MapCommon.addBaseMap(map);
 
   var marker = null;
 
