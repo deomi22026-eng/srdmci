@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "ekipamentos",
     "materia_prima",
     "produsaun",
+    "dokumentu",
 ]
 
 MIDDLEWARE = [

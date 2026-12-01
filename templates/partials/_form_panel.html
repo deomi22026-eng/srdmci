@@ -1,6 +1,6 @@
 {% load ui %}
 <section class="panel">
-  <form method="post" novalidate>
+  <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
     <div class="panel-body">
       {% if form.non_field_errors %}
@@ -10,23 +10,37 @@
         {% for field in form %}
         {% with quick=form.quick_add|get_item:field.name %}
         <div class="{% if field.name == 'obs' %}col-12{% else %}col-md-6{% endif %}">
-          <label for="{{ field.id_for_label }}" class="form-label">
-            {{ field.label }}{% if field.field.required %}<span class="req" aria-hidden="true"> *</span>{% endif %}
-          </label>
-          {% if quick %}
-          <div class="input-group">
-            {{ field }}
-            <button type="button" class="btn btn-outline-primary"
-                    data-quick-add
-                    data-url="{{ quick.url }}"
-                    data-target="{{ field.id_for_label }}"
-                    data-title="{{ quick.title }}"
-                    aria-label="{{ quick.title }}">
-              <i class="bi bi-plus-lg"></i> Foun
-            </button>
-          </div>
+          {% if field.field.widget.input_type == "radio" %}
+            <div class="form-label">
+              {{ field.label }}{% if field.field.required %}<span class="req" aria-hidden="true"> *</span>{% endif %}
+            </div>
+            <div class="check-group">
+              {% for rb in field %}
+                <div class="form-check">
+                  {{ rb.tag }}
+                  <label class="form-check-label" for="{{ rb.id_for_label }}">{{ rb.choice_label }}</label>
+                </div>
+              {% endfor %}
+            </div>
           {% else %}
-          {{ field }}
+            <label for="{{ field.id_for_label }}" class="form-label">
+              {{ field.label }}{% if field.field.required %}<span class="req" aria-hidden="true"> *</span>{% endif %}
+            </label>
+            {% if quick %}
+            <div class="input-group">
+              {{ field }}
+              <button type="button" class="btn btn-outline-primary"
+                      data-quick-add
+                      data-url="{{ quick.url }}"
+                      data-target="{{ field.id_for_label }}"
+                      data-title="{{ quick.title }}"
+                      aria-label="{{ quick.title }}">
+                <i class="bi bi-plus-lg"></i> Foun
+              </button>
+            </div>
+            {% else %}
+            {{ field }}
+            {% endif %}
           {% endif %}
           {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
           {% if quick %}<div class="form-text">La hetan {{ quick.label }} iha lista? Klik “Foun” atu rejistu.</div>{% endif %}
@@ -35,6 +49,7 @@
         {% endfor %}
       </div>
     </div>
+    {% if formset %}{% include "partials/_doc_formset.html" %}{% endif %}
     <div class="panel-foot">
       <a href="{{ cancel_url }}" class="btn btn-light">Kansela</a>
       <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Rai</button>

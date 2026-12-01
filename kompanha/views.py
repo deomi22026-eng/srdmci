@@ -1,10 +1,13 @@
+from django.contrib import messages
+from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import DetailView
 
 from core.views import (
     CreateRecordView, DeleteRecordView, ModuleMixin, SearchListView, UpdateRecordView,
 )
-
+from django.db import transaction
+from dokumentu.forms import DokumentuFormSet
 from .forms import AtividadeForm, FatinForm, KompanhaForm, NegosianteForm
 from .models import Atividade, PostuAdministrativo, Kompanha, Negosiante
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -12,7 +15,33 @@ from django.http import JsonResponse
 from django.urls import reverse
 from django.views.generic import CreateView, DetailView
 
+class DokumentuFormsetMixin:
+    def get_formset(self):
+        if not hasattr(self, "_formset"):
+            instance = getattr(self, "object", None)
+            if self.request.method == "POST":
+                self._formset = DokumentuFormSet(self.request.POST, instance=instance)
+            else:
+                self._formset = DokumentuFormSet(instance=instance)
+        return self._formset
 
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["formset"] = self.get_formset()
+        return ctx
+
+    def form_valid(self, form):
+        formset = self.get_formset()
+        if not formset.is_valid():
+            return self.form_invalid(form)
+        with transaction.atomic():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+        messages.success(self.request, self.success_message)
+        return redirect(self.get_success_url())
+    
+    
 class KompanhaListView(SearchListView):
     model = Kompanha
     menu = "kompanha"
@@ -39,6 +68,10 @@ class KompanhaDetailView(ModuleMixin, DetailView):
         ekipamentos = list(self.object.ekipamentos.prefetch_related("presu_adisional"))
         materias = list(self.object.materias_primas.prefetch_related("presu_adisional"))
         produsaun = list(self.object.produsaun.prefetch_related("presu_adisional"))
+        dokumentus = list(self.object.dokumentus.select_related("tipu_doc"))
+        dokumentus = list(self.object.dokumentus.select_related("tipu_doc"))
+        dok_ministeriu = [d for d in dokumentus if d.tipu_doc.presiza_ministeriu]
+        dok_seluk = [d for d in dokumentus if not d.tipu_doc.presiza_ministeriu]
         ctx.update(
             ekipamentos=ekipamentos,
             materias=materias,
@@ -46,18 +79,21 @@ class KompanhaDetailView(ModuleMixin, DetailView):
             total_materia=sum(m.total_prod_ano for m in materias),
             produsaun=produsaun,
             total_produsaun=sum(p.total_prod_ano for p in produsaun),
+            dokumentus=dokumentus,
+            dok_ministeriu=dok_ministeriu,
+            dok_seluk=dok_seluk,
         )
         return ctx
 
 
-class KompanhaCreateView(CreateRecordView):
+class KompanhaCreateView(DokumentuFormsetMixin, CreateRecordView):
     model = Kompanha
     form_class = KompanhaForm
     menu = "kompanha"
     page_title = "Aumenta kompañia"
 
 
-class KompanhaUpdateView(UpdateRecordView):
+class KompanhaUpdateView(DokumentuFormsetMixin, UpdateRecordView):
     model = Kompanha
     form_class = KompanhaForm
     menu = "kompanha"
@@ -162,8 +198,8 @@ class FatinListView(MasterListView):
     page_title = "Lista fatin"
     singular = "Fatin"
     url_prefix = "kompanha:fatin"
-    search_fields = ["postu", "suco", "aldeia"]
-    columns = [("Postu Administrativu", "postu"), ("Suku", "suco"), ("Aldeia", "aldeia")]
+    search_fields = ["postu", "suco"]
+    columns = [("Postu Administrativu", "postu"), ("Suku", "suco")]
 
 
 class FatinCreateView(MasterCreateView):

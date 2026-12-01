@@ -19,6 +19,9 @@
       <div><dt>Atividade</dt><dd>{{ object.atividade }}</dd></div>
       <div><dt>Postu-Suco</dt><dd>{{ object.postu_adm.postu }}, {{ object.postu_adm.suco }}</dd></div>
       <div><dt>Aldeia</dt><dd>{{ object.aldeia|default:"—" }}</dd></div>
+      <div><dt>Aldeia</dt><dd>{{ object.aldeia|default:"—" }}</dd></div>
+      <div><dt>Rai</dt><dd>{{ object.rai|default:"—" }}</dd></div>
+      <div><dt>Konstrusaun Uma</dt><dd>{{ object.kons_uma|default:"—" }}</dd></div>
       {% if object.has_coord %}
       <div><dt>Koordenada</dt><dd>{{ object.latitude|unlocalize }}, {{ object.longitude|unlocalize }}</dd></div>
       {% endif %}
@@ -35,6 +38,71 @@
   </div>
 </section>
 {% endif %}
+
+<section class="panel mt-4">
+  <div class="panel-head">
+    <h2 class="panel-title">Dokumentu Ministériu</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tipu dokumentu</th><th>Ministériu</th><th>Nu. dokumentu</th>
+          <th>Data hahu</th><th>Data expira</th><th>Estadu</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for d in dok_ministeriu %}
+        <tr>
+          <td>{{ d.tipu_doc }}</td>
+          <td>{{ d.ministeriu|default:"—" }}</td>
+          <td>{{ d.no_doc }}</td>
+          <td>{{ d.data_hahu|date:"d/m/Y" }}</td>
+          <td>{{ d.data_expira|date:"d/m/Y" }}</td>
+          <td>
+            {% if d.is_expired %}<span class="tag">Expira ona</span>
+            {% else %}<span class="tag">Válidu</span>{% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="empty">Seidauk iha dokumentu ministériu.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel mt-4">
+  <div class="panel-head">
+    <h2 class="panel-title">Dokumentu Seluk</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tipu dokumentu</th><th>Nu. dokumentu</th>
+          <th>Data hahu</th><th>Data expira</th><th>Estadu</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for d in dok_seluk %}
+        <tr>
+          <td>{{ d.tipu_doc }}</td>
+          <td>{{ d.no_doc }}</td>
+          <td>{{ d.data_hahu|date:"d/m/Y" }}</td>
+          <td>{{ d.data_expira|date:"d/m/Y" }}</td>
+          <td>
+            {% if d.is_expired %}<span class="tag">Expira ona</span>
+            {% else %}<span class="tag">Válidu</span>{% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="empty">Seidauk iha dokumentu seluk.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
 
 <section class="panel mb-4">
   <div class="panel-head">

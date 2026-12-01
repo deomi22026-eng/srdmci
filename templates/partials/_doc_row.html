@@ -1,0 +1,39 @@
+<div class="doc-row border rounded p-3 mb-3">
+  {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">{{ f.tipu_doc.label }} <span class="req">*</span></label>
+      {{ f.tipu_doc }}
+      {% for e in f.tipu_doc.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">{{ f.no_doc.label }} <span class="req">*</span></label>
+      {{ f.no_doc }}
+      {% for e in f.no_doc.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-md-6 doc-ministeriu" style="display:none">
+        <label class="form-label">{{ f.ministeriu.label }} <span class="req">*</span></label>
+        {{ f.ministeriu }}
+        {% for e in f.ministeriu.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Data hahu <span class="req">*</span></label>
+      {{ f.data_hahu }}
+      {% for e in f.data_hahu.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Data expira <span class="req">*</span></label>
+      {{ f.data_expira }}
+      {% for e in f.data_expira.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-12">
+      <label class="form-label">Observasaun</label>
+      {{ f.obs }}
+    </div>
+  </div>
+  {% if f.non_field_errors %}<div class="alert alert-danger mt-2">{{ f.non_field_errors }}</div>{% endif %}
+  <div class="d-none">{{ f.DELETE }}</div>
+  <button type="button" class="btn btn-outline-danger btn-sm mt-3" data-doc-remove>
+    <i class="bi bi-trash3"></i> Hamoos dokumentu
+  </button>
+</div>

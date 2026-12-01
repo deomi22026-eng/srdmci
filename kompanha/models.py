@@ -44,6 +44,16 @@ class Atividade(models.Model):
 
 
 class Kompanha(models.Model):
+    RAI_CHOICES = [
+        ("Rai Privado", "Rai Privado"),
+        ("Rai Estado", "Rai Estado"),
+        ("Rai Aluga", "Rai Aluga"),
+    ]
+    KONS_UMA_CHOICES = [
+        ("Uma Privado", "Uma Privado"),
+        ("Uma Estado", "Uma Estado"),
+        ("Uma Aluga", "Uma Aluga"),
+    ]
     id = models.BigAutoField(primary_key=True)
     naran_kompanha = models.CharField("Naran Kompañia", max_length=50)
     nu_tin = models.CharField("Nu. TIN", max_length=7, unique=True)
@@ -54,6 +64,8 @@ class Kompanha(models.Model):
     negosiante = models.ForeignKey(Negosiante, on_delete=models.PROTECT, verbose_name="Negosiante")
     postu_adm = models.ForeignKey(PostuAdministrativo, on_delete=models.PROTECT, verbose_name="Postu-Suco")
     aldeia = models.CharField("Aldeia", max_length=100, blank=True, default="")
+    rai = models.CharField("Rai", max_length=50, choices=RAI_CHOICES, blank=True)
+    kons_uma = models.CharField("Konstrusaun Uma", max_length=50, choices=KONS_UMA_CHOICES, blank=True)
     latitude = models.DecimalField(
         "Latitude", max_digits=9, decimal_places=6, null=True, blank=True,
         validators=[MinValueValidator(-90), MaxValueValidator(90)],

@@ -27,7 +27,17 @@ class AtividadeForm(BootstrapModelForm):
 
 
 class KompanhaForm(BootstrapModelForm):
-    # rough bounding box of Timor-Leste
+    
+    rai = forms.ChoiceField(
+    label="Rai", required=False,
+    choices=Kompanha.RAI_CHOICES,
+    widget=forms.RadioSelect,
+)
+    kons_uma = forms.ChoiceField(
+        label="Konstrusaun Uma", required=False,
+        choices=Kompanha.KONS_UMA_CHOICES,
+        widget=forms.RadioSelect,
+    )
     LAT_RANGE = (-9.55, -8.05)
     LNG_RANGE = (124.0, 127.4)
 
@@ -36,6 +46,7 @@ class KompanhaForm(BootstrapModelForm):
         fields = [
             "naran_kompanha", "nu_tin", "tinan", "nu_kontaktu",
             "negosiante", "postu_adm", "aldeia", "atividade",
+            "rai", "kons_uma",
             "latitude", "longitude", "obs",
         ]
         widgets = {
@@ -48,6 +59,8 @@ class KompanhaForm(BootstrapModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        for name in ("rai", "kons_uma"):
+            self.fields[name].widget.attrs["class"] = "form-check-input"
         self.fields["negosiante"].empty_label = "Hili negosiante"
         self.fields["postu_adm"].widget.attrs.update({
             "data-use-select2": "true",
