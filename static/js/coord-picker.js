@@ -2,7 +2,9 @@
 (function () {
   var latEl = document.getElementById("id_latitude");
   var lngEl = document.getElementById("id_longitude");
-  if (!latEl || !lngEl || !window.L) return;
+  if (!latEl || !lngEl) { console.warn("coord-picker: id_latitude/id_longitude la hetan"); return; }
+  if (!window.L) { console.warn("coord-picker: Leaflet seidauk karga"); return; }
+  if (!window.MapCommon) { console.warn("coord-picker: map-common.js seidauk karga"); return; }
 
   // Timor-Leste bounds (hanesan ho KompanhaForm) no sentru default (Dili)
   var BOUNDS = L.latLngBounds([-9.55, 124.0], [-8.05, 127.4]);
@@ -25,9 +27,8 @@
   lngCol.parentNode.insertBefore(col, lngCol.nextSibling);
 
   var msg = document.getElementById("coordMsg");
-  var map = L.map(el).setView(pos, 16);
+  var map = L.map("coordMap", { maxBounds: BOUNDS.pad(0.1), minZoom: 7 });
   MapCommon.tileLayer().addTo(map);
-  L.marker(pos, { icon: MapCommon.pinIcon() }).addTo(map);
 
   var marker = null;
 
@@ -45,7 +46,7 @@
     }
     msg.textContent = "Klik iha mapa atu hili fatin. Bele book pin atu muda.";
     if (!marker) {
-      marker = L.marker(latlng, { draggable: true }).addTo(map);
+      marker = L.marker(latlng, { draggable: true, icon: MapCommon.pinIcon() }).addTo(map);
       marker.on("dragend", function () {
         var p = marker.getLatLng();
         if (BOUNDS.contains(p)) setInputs(p);
@@ -72,8 +73,8 @@
   map.on("click", function (e) { place(e.latlng, true); });
 
   // Se user hakerek manual iha input, pin mós muda
-  [latEl, lngEl].forEach(function (el) {
-    el.addEventListener("change", fromInputs);
+  [latEl, lngEl].forEach(function (input) {
+    input.addEventListener("change", fromInputs);
   });
 
   document.getElementById("coordClear").addEventListener("click", function () {
