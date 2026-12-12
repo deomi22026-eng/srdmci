@@ -33,6 +33,7 @@ class Produsaun(models.Model):
         related_name="produsaun", verbose_name="Kompañia",
     )
     obs = models.CharField("Observasaun", max_length=80, blank=True)
+    data_rejistu = models.DateTimeField("Data Rejistu", auto_now_add=True, db_index=True)
 
     class Meta:
         ordering = ["tipos_prod"]

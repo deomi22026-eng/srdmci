@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .rel-tabs {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: .25rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+  }
+  .rel-tab {
+    flex: 0 0 auto;
+    padding: .5rem 1rem;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: .375rem .375rem 0 0;
+    color: var(--bs-secondary-color, #6c757d);
+    text-decoration: none;
+    white-space: nowrap;
+    margin-bottom: -1px;
+  }
+  .rel-tab:hover {
+    color: var(--bs-body-color, #212529);
+    background: var(--bs-tertiary-bg, #f8f9fa);
+  }
+  .rel-tab.active {
+    color: var(--bs-body-color, #212529);
+    font-weight: 600;
+    background: var(--bs-body-bg, #fff);
+    border-color: var(--bs-border-color, #dee2e6);
+    border-bottom: 1px solid var(--bs-body-bg, #fff);
+  }
+
+  /* Kompañia table in the spreadsheet layout */
+  .rel-sheet {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "Times New Roman", Times, serif;
+    font-size: .9rem;
+    color: #000;
+    background: #fff;
+  }
+  .rel-sheet th,
+  .rel-sheet td {
+    border: 1px solid #000;
+    padding: .2rem .45rem;
+    vertical-align: middle;
+  }
+  .rel-sheet thead th { background: #a9d08e; text-align: center; font-weight: 700; }
+  .rel-sheet td.c { text-align: center; }
+  .rel-sheet tr.sep td { background: #a9d08e; height: 1.6rem; padding: 0; }
+</style>
+
+{# ── Summary for the chosen period ── #}
+<div class="row g-3 mb-3">
+  {% for o in overview %}
+  <div class="col-6 col-lg">
+    <div class="panel h-100">
+      <div class="panel-body">
+        <div class="text-muted small">{{ o.label }}</div>
+        <div class="h4 mb-0">{{ o.count }} <span class="fs-6 text-muted">rejistu</span></div>
+        {% if o.total is not None %}<div class="small">Total: {{ o.total|floatformat:2 }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{# ── Filters ── #}
+<section class="panel mb-3">
+  <div class="panel-body">
+    <form method="get" class="row g-3 align-items-end">
+      <input type="hidden" name="modul" value="{{ mod.key }}">
+
+      <div class="col-md-3">
+        <label class="form-label" for="periodu">Períodu</label>
+        <select name="periodu" id="periodu" class="form-select">
+          <option value="hotu"  {% if flt.periodu == "hotu"  %}selected{% endif %}>Hotu</option>
+          <option value="loron" {% if flt.periodu == "loron" %}selected{% endif %}>Loron</option>
+          <option value="fulan" {% if flt.periodu == "fulan" %}selected{% endif %}>Fulan</option>
+        </select>
+      </div>
+      <div class="col-md-3" data-periodu="loron">
+        <label class="form-label" for="loron">Loron</label>
+        <input type="date" name="loron" id="loron" class="form-control" value="{{ flt.loron_raw }}">
+      </div>
+      <div class="col-md-3" data-periodu="fulan">
+        <label class="form-label" for="fulan">Fulan</label>
+        <input type="month" name="fulan" id="fulan" class="form-control" value="{{ flt.fulan_raw }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="kompanha">Kompañia</label>
+        <select name="kompanha" id="kompanha" class="form-select">
+          <option value="">Kompañia hotu</option>
+          {% for k in kompanhas %}
+          <option value="{{ k.pk }}" {% if flt.kompanha == k.pk %}selected{% endif %}>{{ k.naran_kompanha }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Hatudu</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+{# ── Tabs and table ── #}
+<section class="panel">
+  <div class="panel-body">
+    <nav class="rel-tabs mb-3" aria-label="Modulu relatóriu">
+      {% for m in modules %}
+      <a class="rel-tab{% if m.key == mod.key %} active{% endif %}"
+         href="?modul={{ m.key }}&{{ base_qs }}">{{ m.label }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <strong>{{ mod.label }}</strong> · {{ flt.label }} · {{ count }} rejistu
+      </div>
+      <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#exportModal">
+        <i class="bi bi-file-earmark-excel"></i> Imprime Excel
+      </button>
+    </div>
+
+    {% if is_sheet %}
+    {# ── Kompañia: spreadsheet layout ── #}
+    <div class="table-responsive">
+      <table class="rel-sheet">
+        <thead>
+          <tr>
+            <th rowspan="2">No</th>
+            <th rowspan="2">Naran (Nain Ba Negosiu/Kompanha)</th>
+            <th colspan="3">Fatin</th>
+            <th rowspan="2">Naran (Negosiu/Kompanha)</th>
+            <th rowspan="2">No. TIN</th>
+            <th rowspan="2">Tinan Hari</th>
+            <th rowspan="2">No Kontakto</th>
+            <th rowspan="2">Tipo Aktividades</th>
+            <th rowspan="2">OBS</th>
+          </tr>
+          <tr>
+            <th>Posto Adm</th>
+            <th>Suco</th>
+            <th>Aldeia</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for postu, items in groups %}
+            {% if not forloop.first %}
+            <tr class="sep"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            {% endif %}
+            {% for no, k in items %}
+            <tr>
+              <td class="c">{{ no }}</td>
+              <td>{{ k.negosiante }}</td>
+              <td>{{ k.postu_adm.postu }}</td>
+              <td>{{ k.postu_adm.suco }}</td>
+              <td>{{ k.aldeia }}</td>
+              <td>{{ k.naran_kompanha }}</td>
+              <td class="c">{{ k.nu_tin }}</td>
+              <td class="c">{{ k.tinan }}</td>
+              <td class="c">{{ k.nu_kontaktu }}</td>
+              <td>{{ k.atividade }}</td>
+              <td>{{ k.obs|linebreaksbr }}</td>
+            </tr>
+            {% endfor %}
+          {% empty %}
+          <tr><td colspan="11" class="c py-4">La iha dadus ba períodu ne'e.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% else %}
+    {# ── Other modules: normal table ── #}
+    <div class="table-responsive">
+      <table class="table table-sm table-striped table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Nu.</th>
+            {% for c in columns %}<th class="{{ c.align }}">{{ c.label }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            {% for text, cls in row %}<td class="{{ cls }}">{{ text }}</td>{% endfor %}
+          </tr>
+          {% empty %}
+          <tr><td colspan="{{ columns|length|add:1 }}" class="text-center text-muted py-4">La iha dadus ba períodu ne'e.</td></tr>
+          {% endfor %}
+        </tbody>
+        {% if totals_row and rows %}
+        <tfoot>
+          <tr class="fw-bold table-light">
+            <td>Total</td>
+            {% for text, cls in totals_row %}<td class="{{ cls }}">{{ text }}</td>{% endfor %}
+          </tr>
+        </tfoot>
+        {% endif %}
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{# ── Print dialog: filter by Atividade ── #}
+<div class="modal fade" id="exportModal" tabindex="-1" aria-labelledby="exportTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <form class="modal-content" method="get" action="{% url 'relatorio:excel' %}" id="exportForm">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exportTitle">Hili atividade ba Excel · {{ mod.label }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Taka"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="modul" value="{{ mod.key }}">
+        <input type="hidden" name="periodu" value="{{ flt.periodu }}">
+        <input type="hidden" name="loron" value="{{ flt.loron_raw }}">
+        <input type="hidden" name="fulan" value="{{ flt.fulan_raw }}">
+        <input type="hidden" name="kompanha" value="{{ flt.kompanha|default_if_none:'' }}">
+
+        <div class="form-check border-bottom pb-2 mb-2">
+          <input class="form-check-input" type="checkbox" id="pickAll" checked>
+          <label class="form-check-label fw-semibold" for="pickAll">Hili hotu</label>
+        </div>
+        {% for a in atividades %}
+        <div class="form-check">
+          <input class="form-check-input pick-col" type="checkbox" name="atividade" value="{{ a.pk }}" id="atv_{{ a.pk }}" checked>
+          <label class="form-check-label" for="atv_{{ a.pk }}">{{ a.atividade }}</label>
+        </div>
+        {% endfor %}
+        <div class="text-danger small mt-2 d-none" id="pickError">Hili atividade ida ka liu.</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Kansela</button>
+        <button type="submit" class="btn btn-success"><i class="bi bi-download"></i> Download Excel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Show only the date input that matches the chosen period
+  const periodu = document.getElementById("periodu");
+  const syncPeriod = () => document.querySelectorAll("[data-periodu]").forEach(el =>
+    el.classList.toggle("d-none", el.dataset.periodu !== periodu.value));
+  periodu.addEventListener("change", syncPeriod);
+  syncPeriod();
+
+  // Atividade picker in the print dialog
+  const all = document.getElementById("pickAll");
+  const cols = [...document.querySelectorAll(".pick-col")];
+  const err = document.getElementById("pickError");
+
+  all.addEventListener("change", () => cols.forEach(c => (c.checked = all.checked)));
+  cols.forEach(c => c.addEventListener("change", () => {
+    all.checked = cols.every(x => x.checked);
+    err.classList.add("d-none");
+  }));
+  document.getElementById("exportForm").addEventListener("submit", e => {
+    if (!cols.some(c => c.checked)) { e.preventDefault(); err.classList.remove("d-none"); }
+  });
+})();
+</script>
+{% endblock %}

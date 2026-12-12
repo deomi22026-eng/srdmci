@@ -36,8 +36,9 @@
     <a class="nav-item{% if menu == 'produsaun' %} active{% endif %}" href="{% url 'produsaun:list' %}">
       <i class="bi bi-boxes"></i>Produsaun
     </a>
-    <a class="nav-item{% if menu == 'produsaun' %} active{% endif %}" href="{% url 'produsaun:list' %}">
-      <i class="bi bi-boxes"></i>Relatorio
+    <p class="nav-group">Relatóriu</p>
+    <a class="nav-item{% if menu == 'relatorio' %} active{% endif %}" href="{% url 'relatorio:index' %}">
+      <i class="bi bi-file-earmark-bar-graph"></i>Relatóriu
     </a>
 
     <p class="nav-group">Dadus baze</p>

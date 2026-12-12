@@ -74,6 +74,7 @@ class Kompanha(models.Model):
         "Longitude", max_digits=9, decimal_places=6, null=True, blank=True,
         validators=[MinValueValidator(-180), MaxValueValidator(180)],
     )
+    data_rejistu = models.DateTimeField("Data Rejistu", auto_now_add=True, db_index=True)
 
     @property
     def has_coord(self):

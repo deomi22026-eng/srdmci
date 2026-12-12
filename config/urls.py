@@ -25,4 +25,5 @@ urlpatterns = [
     path("ekipamentu/", include("ekipamentos.urls")),
     path("materia-prima/", include("materia_prima.urls")),
     path("produsaun/", include("produsaun.urls")),
+    path("relatorio/", include("relatorio.urls")),
 ]

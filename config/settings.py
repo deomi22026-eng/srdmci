@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "materia_prima",
     "produsaun",
     "dokumentu",
+    "relatorio",
 ]
 
 MIDDLEWARE = [
