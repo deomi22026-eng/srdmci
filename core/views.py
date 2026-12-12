@@ -83,7 +83,7 @@ def _total(model, unit_field):
 class DashboardView(ModuleMixin, TemplateView):
     template_name = "core/dashboard.html"
     menu = "dashboard"
-    page_title = "Painél prinsipál"
+    page_title = "Dashboard"
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
