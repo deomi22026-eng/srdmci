@@ -16,7 +16,8 @@ urlpatterns = [
     path("negosiante/foun/", v.NegosianteCreateView.as_view(), name="negosiante_create"),
     path("negosiante/<int:pk>/edita/", v.NegosianteUpdateView.as_view(), name="negosiante_update"),
     path("negosiante/<int:pk>/hamoos/", v.NegosianteDeleteView.as_view(), name="negosiante_delete"),
-     path("negosiante/rapidu/", v.NegosianteQuickCreateView.as_view(), name="negosiante_quick"),
+    path("negosiante/rapidu/", v.NegosianteQuickCreateView.as_view(), name="negosiante_quick"),
+    path("atividade/rapidu/", v.AtividadeQuickCreateView.as_view(), name="atividade_quick"),
     # Fatin
     path("fatin/", v.FatinListView.as_view(), name="fatin_list"),
     path("fatin/foun/", v.FatinCreateView.as_view(), name="fatin_create"),

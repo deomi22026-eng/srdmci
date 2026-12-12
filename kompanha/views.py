@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import DetailView
+from core.finance import chart_data, yearly_summary
 
 from core.views import (
     CreateRecordView, DeleteRecordView, ModuleMixin, SearchListView, UpdateRecordView,
@@ -65,24 +66,37 @@ class KompanhaDetailView(ModuleMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ekipamentos = list(self.object.ekipamentos.prefetch_related("presu_adisional"))
-        materias = list(self.object.materias_primas.prefetch_related("presu_adisional"))
-        produsaun = list(self.object.produsaun.prefetch_related("presu_adisional"))
-        dokumentus = list(self.object.dokumentus.select_related("tipu_doc"))
-        dokumentus = list(self.object.dokumentus.select_related("tipu_doc"))
-        dok_ministeriu = [d for d in dokumentus if d.tipu_doc.presiza_ministeriu]
-        dok_seluk = [d for d in dokumentus if not d.tipu_doc.presiza_ministeriu]
+        obj = self.object
+
+        value = self.request.GET.get("tinan", "")
+        tinan = int(value) if value.isdecimal() else None
+        filtro = {"tinan": tinan} if tinan else {}
+
+        summary = yearly_summary(obj)
+        balansu = [r for r in summary if not tinan or r["tinan"] == tinan]
+
+        ekipamentos = list(obj.ekipamentos.filter(**filtro).prefetch_related("presu_adisional"))
+        materias = list(obj.materias_primas.filter(**filtro).prefetch_related("presu_adisional"))
+        produsaun = list(obj.produsaun.filter(**filtro).prefetch_related("presu_adisional"))
+        dokumentus = list(obj.dokumentus.select_related("tipu_doc"))
+
         ctx.update(
+            tinan=tinan,
+            years=[r["tinan"] for r in summary],
+            balansu=balansu,
+            balansu_chart=chart_data(balansu),
             ekipamentos=ekipamentos,
             materias=materias,
+            produsaun=produsaun,
             total_ekipamentu=sum(e.total_ano for e in ekipamentos),
             total_materia=sum(m.total_prod_ano for m in materias),
-            produsaun=produsaun,
             total_produsaun=sum(p.total_prod_ano for p in produsaun),
             dokumentus=dokumentus,
-            dok_ministeriu=dok_ministeriu,
-            dok_seluk=dok_seluk,
+            dok_ministeriu=[d for d in dokumentus if d.tipu_doc.presiza_ministeriu],
+            dok_seluk=[d for d in dokumentus if not d.tipu_doc.presiza_ministeriu],
         )
+        ctx["total_gastu"] = ctx["total_ekipamentu"] + ctx["total_materia"]
+        ctx["total_balansu"] = ctx["total_produsaun"] - ctx["total_gastu"]
         return ctx
 
 
@@ -291,3 +305,8 @@ class NegosianteQuickCreateView(QuickCreateView):
 class FatinQuickCreateView(QuickCreateView):
     model = PostuAdministrativo
     form_class = FatinForm
+    
+    
+class AtividadeQuickCreateView(QuickCreateView):
+    model = Atividade
+    form_class = AtividadeForm

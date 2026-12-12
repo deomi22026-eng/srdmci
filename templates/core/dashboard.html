@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load humanize %}
+{% load humanize l10n %}
 {% block content %}
 <section class="stat-strip" aria-label="Rezumu">
   <div class="stat">
@@ -23,6 +23,21 @@
     <span class="stat-note">Total produsaun ano US$ {{ valor_produsaun|floatformat:2|intcomma }}</span>
   </div>
 </section>
+
+<div class="row g-4 mb-4">
+  <div class="col-xl-5">
+    <section class="panel h-100">
+      <div class="panel-head"><h2 class="panel-title">Totál rejistu</h2></div>
+      <div class="panel-body"><div class="chart-box"><canvas id="chartTotal" role="img" aria-label="Totál rejistu"></canvas></div></div>
+    </section>
+  </div>
+  <div class="col-xl-7">
+    <section class="panel h-100">
+      <div class="panel-head"><h2 class="panel-title">Folin total (US$)</h2></div>
+      <div class="panel-body"><div class="chart-box"><canvas id="chartValor" role="img" aria-label="Folin total (US$)"></canvas></div></div>
+    </section>
+  </div>
+</div>
 
 <div class="row g-4">
   <div class="col-xl-7">
@@ -55,16 +70,60 @@
     <section class="panel h-100">
       <div class="panel-head"><h2 class="panel-title">Kompañia tuir atividade</h2></div>
       <div class="panel-body">
-        {% for a in atividade_stats %}
-        <div class="bar-row">
-          <div class="bar-label"><span>{{ a.atividade }}</span><strong>{{ a.total }}</strong></div>
-          <div class="bar-track" role="presentation"><div class="bar-fill" style="width: {{ a.pct }}%"></div></div>
-        </div>
-        {% empty %}
-        <p class="empty">Seidauk iha atividade rejistu.</p>
-        {% endfor %}
+        <div class="chart-box"><canvas id="chartAtividade" role="img" aria-label="Kompañia tuir atividade"></canvas></div>
       </div>
     </section>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+  .chart-box{position:relative;height:260px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  if (!window.Chart) return;
+
+  function draw(id, type, labels, values, colors, options) {
+    var canvas = document.getElementById(id);
+    if (!values.some(function (v) { return v > 0; })) {
+      canvas.parentNode.innerHTML = '<p class="empty">Seidauk iha dadus.</p>';
+      return;
+    }
+    new Chart(canvas, {
+      type: type,
+      data: { labels: labels, datasets: [{ data: values, backgroundColor: colors }] },
+      options: Object.assign({ responsive: true, maintainAspectRatio: false }, options)
+    });
+  }
+
+  var names = ["Ekipamentu", "Matéria prima", "Produsaun"];
+  var colors = ["#0d6efd", "#6f9f3f", "#fd7e14"];
+  var noLegend = { legend: { display: false } };
+  var money = function (v) { return "US$ " + Number(v).toLocaleString("en-US"); };
+
+  draw("chartTotal", "doughnut", names,
+       [{{ total_ekipamentu|default:0 }}, {{ total_materia|default:0 }}, {{ total_produsaun|default:0 }}],
+       colors, { plugins: { legend: { position: "bottom" } } });
+
+  draw("chartValor", "bar", names,
+       [{{ valor_ekipamentu|default:0|unlocalize }}, {{ valor_materia|default:0|unlocalize }}, {{ valor_produsaun|default:0|unlocalize }}],
+       colors, {
+         plugins: {
+           legend: { display: false },
+           tooltip: { callbacks: { label: function (c) { return money(c.raw); } } }
+         },
+         scales: { y: { beginAtZero: true, ticks: { callback: money } } }
+       });
+
+  draw("chartAtividade", "bar",
+       [{% for a in atividade_stats %}"{{ a.atividade|escapejs }}",{% endfor %}],
+       [{% for a in atividade_stats %}{{ a.total|default:0 }},{% endfor %}],
+       "#0d6efd",
+       { indexAxis: "y", plugins: noLegend,
+         scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } });
+})();
+</script>
 {% endblock %}

@@ -3,6 +3,8 @@ from decimal import Decimal
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Sum
+from django.core.validators import MaxValueValidator, MinValueValidator
+from core.years import current_year
 
 CENT = Decimal("0.01")
 
@@ -34,6 +36,10 @@ class Produsaun(models.Model):
     )
     obs = models.CharField("Observasaun", max_length=80, blank=True)
     data_rejistu = models.DateTimeField("Data Rejistu", auto_now_add=True, db_index=True)
+    tinan = models.PositiveSmallIntegerField(
+        "Tinan", default=current_year, db_index=True,
+        validators=[MinValueValidator(1900), MaxValueValidator(current_year)],
+    )
 
     class Meta:
         ordering = ["tipos_prod"]

@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load humanize static l10n %}
-{% load humanize static %}
+
 {% block content %}
-<section class="panel mb-4">
+<section class="panel mb-3">
   <div class="panel-head">
     <h2 class="panel-title">{{ object.naran_kompanha }}</h2>
     <div class="d-flex gap-2">
@@ -10,178 +10,334 @@
       <a href="{% url 'kompanha:update' object.pk %}" class="btn btn-primary"><i class="bi bi-pencil"></i> Edita</a>
     </div>
   </div>
-  <div class="panel-body">
-    <dl class="detail-grid">
-      <div><dt>Nu. TIN</dt><dd>{{ object.nu_tin }}</dd></div>
-      <div><dt>Tinan Harii</dt><dd>{{ object.tinan }}</dd></div>
-      <div><dt>Nu. kontaktu</dt><dd>{{ object.nu_kontaktu }}</dd></div>
-      <div><dt>Negosiante</dt><dd>{{ object.negosiante }}</dd></div>
-      <div><dt>Atividade</dt><dd>{{ object.atividade }}</dd></div>
-      <div><dt>Postu-Suco</dt><dd>{{ object.postu_adm.postu }}, {{ object.postu_adm.suco }}</dd></div>
-      <div><dt>Aldeia</dt><dd>{{ object.aldeia|default:"—" }}</dd></div>
-      <div><dt>Aldeia</dt><dd>{{ object.aldeia|default:"—" }}</dd></div>
-      <div><dt>Rai</dt><dd>{{ object.rai|default:"—" }}</dd></div>
-      <div><dt>Konstrusaun Uma</dt><dd>{{ object.kons_uma|default:"—" }}</dd></div>
-      {% if object.has_coord %}
-      <div><dt>Koordenada</dt><dd>{{ object.latitude|unlocalize }}, {{ object.longitude|unlocalize }}</dd></div>
-      {% endif %}
-      <div class="span-all"><dt>Observasaun</dt><dd>{{ object.obs|default:"—"|linebreaksbr }}</dd></div>
-    </dl>
+</section>
+
+<form method="get" class="d-flex align-items-center gap-2 mb-3">
+  <label for="filtroTinan" class="form-label mb-0">Tinan</label>
+  <select id="filtroTinan" name="tinan" class="form-select w-auto" onchange="this.form.submit()">
+    <option value="">Tinan hotu</option>
+    {% for y in years %}<option value="{{ y }}" {% if y == tinan %}selected{% endif %}>{{ y }}</option>{% endfor %}
+  </select>
+</form>
+
+<section class="stat-strip" aria-label="Rezumu finansas">
+  <div class="stat">
+    <span class="stat-label">Total gastu {{ tinan|default:"(tinan hotu)" }}</span>
+    <span class="stat-value">US$ {{ total_gastu|floatformat:2|intcomma }}</span>
+    <span class="stat-note">Ekipamentu + Matéria prima</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Rendimentu {{ tinan|default:"(tinan hotu)" }}</span>
+    <span class="stat-value">US$ {{ total_produsaun|floatformat:2|intcomma }}</span>
+    <span class="stat-note">Produsaun</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Balansu {{ tinan|default:"(tinan hotu)" }}</span>
+    <span class="stat-value {% if total_balansu < 0 %}text-danger{% else %}text-success{% endif %}">US$ {{ total_balansu|floatformat:2|intcomma }}</span>
+    <span class="stat-note">Rendimentu - Gastu</span>
   </div>
 </section>
 
-{% if object.has_coord %}
-<section class="panel mb-4">
-  <div class="panel-head"><h2 class="panel-title">Fatin iha mapa</h2></div>
-  <div class="panel-body">
-    <div id="detailMap" style="height:320px;border-radius:8px;border:1px solid #dee2e6;"></div>
-  </div>
-</section>
-{% endif %}
+<ul class="nav nav-tabs komp-tabs mb-3" id="kompTabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-info" role="tab" aria-controls="tab-info" aria-selected="true">
+      <i class="bi bi-building"></i> Informasaun
+    </button>
+  </li>
+  {% if object.has_coord %}
+  <li class="nav-item" role="presentation">
+    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-mapa" role="tab" aria-controls="tab-mapa" aria-selected="false">
+      <i class="bi bi-geo-alt"></i> Mapa
+    </button>
+  </li>
+  {% endif %}
+  <li class="nav-item" role="presentation">
+    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dokumentu" role="tab" aria-controls="tab-dokumentu" aria-selected="false">
+      <i class="bi bi-file-earmark-text"></i> Dokumentu
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-ekipamentu" role="tab" aria-controls="tab-ekipamentu" aria-selected="false">
+      <i class="bi bi-tools"></i> Ekipamentos
+      <span class="badge text-bg-secondary">{{ ekipamentos|length }}</span>
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-materia" role="tab" aria-controls="tab-materia" aria-selected="false">
+      <i class="bi bi-box-seam"></i> Matéria prima
+      <span class="badge text-bg-secondary">{{ materias|length }}</span>
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-produsaun" role="tab" aria-controls="tab-produsaun" aria-selected="false">
+      <i class="bi bi-gear"></i> Produsaun
+      <span class="badge text-bg-secondary">{{ produsaun|length }}</span>
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-balansu" role="tab" aria-controls="tab-balansu" aria-selected="false">
+      <i class="bi bi-cash-stack"></i> Balansu
+    </button>
+  </li>
+</ul>
 
-<section class="panel mt-4">
-  <div class="panel-head">
-    <h2 class="panel-title">Dokumentu Ministériu</h2>
-  </div>
-  <div class="table-wrap">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Tipu dokumentu</th><th>Ministériu</th><th>Nu. dokumentu</th>
-          <th>Data hahu</th><th>Data expira</th><th>Estadu</th>
-        </tr>
-      </thead>
-      <tbody>
-      {% for d in dok_ministeriu %}
-        <tr>
-          <td>{{ d.tipu_doc }}</td>
-          <td>{{ d.ministeriu|default:"—" }}</td>
-          <td>{{ d.no_doc }}</td>
-          <td>{{ d.data_hahu|date:"d/m/Y" }}</td>
-          <td>{{ d.data_expira|date:"d/m/Y" }}</td>
-          <td>
-            {% if d.is_expired %}<span class="tag">Expira ona</span>
-            {% else %}<span class="tag">Válidu</span>{% endif %}
-          </td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="6" class="empty">Seidauk iha dokumentu ministériu.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
+<div class="tab-content">
 
-<section class="panel mt-4">
-  <div class="panel-head">
-    <h2 class="panel-title">Dokumentu Seluk</h2>
+  {# ---------- Informasaun ---------- #}
+  <div class="tab-pane active" id="tab-info" role="tabpanel">
+    <section class="panel">
+      <div class="panel-body">
+        <dl class="detail-grid">
+          <div><dt>Nu. TIN</dt><dd>{{ object.nu_tin }}</dd></div>
+          <div><dt>Tinan Harii</dt><dd>{{ object.tinan }}</dd></div>
+          <div><dt>Nu. kontaktu</dt><dd>{{ object.nu_kontaktu }}</dd></div>
+          <div><dt>Negosiante</dt><dd>{{ object.negosiante }}</dd></div>
+          <div><dt>Atividade</dt><dd>{{ object.atividade }}</dd></div>
+          <div><dt>Postu-Suco</dt><dd>{{ object.postu_adm.postu }}, {{ object.postu_adm.suco }}</dd></div>
+          <div><dt>Aldeia</dt><dd>{{ object.aldeia|default:"—" }}</dd></div>
+          <div><dt>Rai</dt><dd>{{ object.rai|default:"—" }}</dd></div>
+          <div><dt>Konstrusaun Uma</dt><dd>{{ object.kons_uma|default:"—" }}</dd></div>
+          {% if object.has_coord %}
+          <div><dt>Koordenada</dt><dd>{{ object.latitude|unlocalize }}, {{ object.longitude|unlocalize }}</dd></div>
+          {% endif %}
+          <div class="span-all"><dt>Observasaun</dt><dd>{{ object.obs|default:"—"|linebreaksbr }}</dd></div>
+        </dl>
+      </div>
+    </section>
   </div>
-  <div class="table-wrap">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Tipu dokumentu</th><th>Nu. dokumentu</th>
-          <th>Data hahu</th><th>Data expira</th><th>Estadu</th>
-        </tr>
-      </thead>
-      <tbody>
-      {% for d in dok_seluk %}
-        <tr>
-          <td>{{ d.tipu_doc }}</td>
-          <td>{{ d.no_doc }}</td>
-          <td>{{ d.data_hahu|date:"d/m/Y" }}</td>
-          <td>{{ d.data_expira|date:"d/m/Y" }}</td>
-          <td>
-            {% if d.is_expired %}<span class="tag">Expira ona</span>
-            {% else %}<span class="tag">Válidu</span>{% endif %}
-          </td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="5" class="empty">Seidauk iha dokumentu seluk.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
 
-<section class="panel mb-4">
-  <div class="panel-head">
-    <h2 class="panel-title">Deskrisaun Ekipamentos Operasional</h2>
-    <a href="{% url 'ekipamentos:create' %}?kompanha={{ object.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta ekipamentu</a>
+  {# ---------- Mapa ---------- #}
+  {% if object.has_coord %}
+  <div class="tab-pane" id="tab-mapa" role="tabpanel">
+    <section class="panel">
+      <div class="panel-head"><h2 class="panel-title">Fatin iha mapa</h2></div>
+      <div class="panel-body">
+        <div id="detailMap" style="height:420px;border-radius:8px;border:1px solid #dee2e6;"></div>
+      </div>
+    </section>
   </div>
-  <div class="table-wrap">
-    <table class="data-table">
-      <thead><tr><th>Deskrisaun Makina Ekipamento</th><th class="num">Total unit/set</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
-      <tbody>
-      {% for e in ekipamentos %}{% include "ekipamentos/_rows.html" with e=e show_kompanha=False %}
-      {% empty %}
-        <tr><td colspan="5" class="empty">Seidauk iha ekipamentu ba kompañia ne'e.</td></tr>
-      {% endfor %}
-      </tbody>
-      {% if ekipamentos %}<tfoot><tr><td colspan="3">Total</td><td class="num">{{ total_ekipamentu|floatformat:2|intcomma }}</td><td></td></tr></tfoot>{% endif %}
-    </table>
-  </div>
-</section>
+  {% endif %}
 
-<section class="panel">
-  <div class="panel-head">
-    <h2 class="panel-title">Deskrisaun Matéria prima</h2>
-    <a href="{% url 'materia_prima:create' %}?kompanha={{ object.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta matéria prima</a>
+  {# ---------- Dokumentu ---------- #}
+  <div class="tab-pane" id="tab-dokumentu" role="tabpanel">
+    <section class="panel">
+      <div class="panel-head"><h2 class="panel-title">Dokumentu Ministériu</h2></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tipu dokumentu</th><th>Ministériu</th><th>Nu. dokumentu</th>
+              <th>Data fó sai</th><th>Data expira</th><th>Estadu</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for d in dok_ministeriu %}
+            <tr>
+              <td>{{ d.tipu_doc }}</td>
+              <td>{{ d.ministeriu|default:"—" }}</td>
+              <td>{{ d.no_doc }}</td>
+              <td>{{ d.data_fo_sai|date:"d/m/Y" }}</td>
+              <td>{{ d.data_expira|date:"d/m/Y" }}</td>
+              <td>
+                {% if d.is_expired %}<span class="tag">Expira ona</span>
+                {% else %}<span class="tag">Válidu</span>{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="empty">Seidauk iha dokumentu ministériu.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel mt-4">
+      <div class="panel-head"><h2 class="panel-title">Dokumentu Seluk</h2></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tipu dokumentu</th><th>Nu. dokumentu</th>
+              <th>Data fó sai</th><th>Data expira</th><th>Estadu</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for d in dok_seluk %}
+            <tr>
+              <td>{{ d.tipu_doc }}</td>
+              <td>{{ d.no_doc }}</td>
+              <td>{{ d.data_fo_sai|date:"d/m/Y" }}</td>
+              <td>{{ d.data_expira|date:"d/m/Y" }}</td>
+              <td>
+                {% if d.is_expired %}<span class="tag">Expira ona</span>
+                {% else %}<span class="tag">Válidu</span>{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="empty">Seidauk iha dokumentu seluk.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
-  <div class="table-wrap">
-    <table class="data-table">
-      <thead><tr><th>Tipu Matéria Prima</th><th>Orijen</th><th class="num">Total unit</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
-      <tbody>
-      {% for m in materias %}{% include "materia_prima/_rows.html" with m=m show_kompanha=False %}
-      {% empty %}
-        <tr><td colspan="6" class="empty">Seidauk iha matéria prima ba kompañia ne'e.</td></tr>
-      {% endfor %}
-      </tbody>
-      {% if materias %}<tfoot><tr><td colspan="4">Total</td><td class="num">{{ total_materia|floatformat:2|intcomma }}</td><td></td></tr></tfoot>{% endif %}
-    </table>
+
+  {# ---------- Ekipamentos ---------- #}
+  <div class="tab-pane" id="tab-ekipamentu" role="tabpanel">
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Deskrisaun Ekipamentos Operasional</h2>
+        <a href="{% url 'ekipamentos:create' %}?kompanha={{ object.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta ekipamentu</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Deskrisaun Makina Ekipamento</th><th class="num">Total unit/set</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
+          <tbody>
+          {% for e in ekipamentos %}{% include "ekipamentos/_rows.html" with e=e show_kompanha=False %}
+          {% empty %}
+            <tr><td colspan="5" class="empty">Seidauk iha ekipamentu ba kompañia ne'e.</td></tr>
+          {% endfor %}
+          </tbody>
+          {% if ekipamentos %}<tfoot><tr><td colspan="3">Total</td><td class="num">{{ total_ekipamentu|floatformat:2|intcomma }}</td><td></td></tr></tfoot>{% endif %}
+        </table>
+      </div>
+    </section>
   </div>
-</section>
-<section class="panel mt-4">
-  <div class="panel-head">
-    <h2 class="panel-title">Deskrisaun Produsaun</h2>
-    <a href="{% url 'produsaun:create' %}?kompanha={{ object.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta produsaun</a>
+
+  {# ---------- Matéria prima ---------- #}
+  <div class="tab-pane" id="tab-materia" role="tabpanel">
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Deskrisaun Matéria prima</h2>
+        <a href="{% url 'materia_prima:create' %}?kompanha={{ object.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta matéria prima</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Tipu Matéria Prima</th><th>Orijen</th><th class="num">Total unit</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
+          <tbody>
+          {% for m in materias %}{% include "materia_prima/_rows.html" with m=m show_kompanha=False %}
+          {% empty %}
+            <tr><td colspan="6" class="empty">Seidauk iha matéria prima ba kompañia ne'e.</td></tr>
+          {% endfor %}
+          </tbody>
+          {% if materias %}<tfoot><tr><td colspan="4">Total</td><td class="num">{{ total_materia|floatformat:2|intcomma }}</td><td></td></tr></tfoot>{% endif %}
+        </table>
+      </div>
+    </section>
   </div>
-  <div class="table-wrap">
-    <table class="data-table">
-      <thead><tr><th>Tipu produtu</th><th>Merkadu lokál</th><th>Suportasaun</th><th class="num">Total unit/set</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
-      <tbody>
-      {% for p in produsaun %}{% include "produsaun/_rows.html" with p=p show_kompanha=False %}
-      {% empty %}
-        <tr><td colspan="7" class="empty">Seidauk iha produsaun ba kompañia ne'e.</td></tr>
-      {% endfor %}
-      </tbody>
-      {% if produsaun %}<tfoot><tr><td colspan="5">Total</td><td class="num">{{ total_produsaun|floatformat:2|intcomma }}</td><td></td></tr></tfoot>{% endif %}
-    </table>
+
+  {# ---------- Produsaun ---------- #}
+  <div class="tab-pane" id="tab-produsaun" role="tabpanel">
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Deskrisaun Produsaun</h2>
+        <a href="{% url 'produsaun:create' %}?kompanha={{ object.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Aumenta produsaun</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Tipu produtu</th><th>Merkadu lokál</th><th>Suportasaun</th><th class="num">Total unit/set</th><th class="num">Preco (US$)</th><th class="num">Total (US$)</th><th class="col-actions">Aksaun</th></tr></thead>
+          <tbody>
+          {% for p in produsaun %}{% include "produsaun/_rows.html" with p=p show_kompanha=False %}
+          {% empty %}
+            <tr><td colspan="7" class="empty">Seidauk iha produsaun ba kompañia ne'e.</td></tr>
+          {% endfor %}
+          </tbody>
+          {% if produsaun %}<tfoot><tr><td colspan="5">Total</td><td class="num">{{ total_produsaun|floatformat:2|intcomma }}</td><td></td></tr></tfoot>{% endif %}
+        </table>
+      </div>
+    </section>
   </div>
-</section>
+
+
+  {# ---------- Balansu kada tinan ---------- #}
+  <div class="tab-pane" id="tab-balansu" role="tabpanel">
+    <section class="panel">
+      <div class="panel-head"><h2 class="panel-title">Balansu kada tinan (US$)</h2></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Tinan</th><th class="num">Ekipamentu</th><th class="num">Matéria prima</th><th class="num">Total gastu</th><th class="num">Produsaun (rendimentu)</th><th class="num">Balansu</th></tr></thead>
+          <tbody>
+          {% for r in balansu %}
+            <tr>
+              <td>{{ r.tinan }}</td>
+              <td class="num">{{ r.ekipamentu|floatformat:2|intcomma }}</td>
+              <td class="num">{{ r.materia|floatformat:2|intcomma }}</td>
+              <td class="num">{{ r.gastu|floatformat:2|intcomma }}</td>
+              <td class="num">{{ r.produsaun|floatformat:2|intcomma }}</td>
+              <td class="num {% if r.balansu < 0 %}text-danger{% else %}text-success{% endif %}">{{ r.balansu|floatformat:2|intcomma }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="empty">Seidauk iha dadus.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="panel-body"><div style="position:relative;height:280px;"><canvas id="chartBalansu" role="img" aria-label="Gastu no rendimentu kada tinan"></canvas></div></div>
+    </section>
+  </div>
+
+</div>
+
 {% include "partials/_quick_modal.html" %}
 {% endblock %}
 
 {% block scripts %}
 <link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
-<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
-<script src="{% static 'js/map-common.js' %}"></script>
-{% if object.has_coord %}
-<script>
-(function () {
-  var el = document.getElementById("detailMap");
-  if (!el || !window.L || !window.MapCommon) return;
-
-  var pos = [{{ object.latitude|unlocalize }}, {{ object.longitude|unlocalize }}];
-  var map = L.map(el).setView(pos, 16);
-  MapCommon.addBaseMap(map);
-  L.marker(pos, { icon: MapCommon.pinIcon() }).addTo(map);
-})();
-</script>
 <style>
+  .komp-tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;}
+  .komp-tabs .nav-link{white-space:nowrap;}
   .coord-pin{background:none;border:0;color:#dc3545;font-size:34px;line-height:1;
     text-shadow:0 1px 3px rgba(0,0,0,.4);}
 </style>
-{% endif %}
+{{ balansu_chart|json_script:"balansuData" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  var d = JSON.parse(document.getElementById("balansuData").textContent);
+  if (!window.Chart || !d.labels.length) return;
+  new Chart(document.getElementById("chartBalansu"), {
+    type: "bar",
+    data: { labels: d.labels, datasets: [
+      { label: "Gastu", data: d.gastu, backgroundColor: "#dc3545" },
+      { label: "Rendimentu", data: d.produsaun, backgroundColor: "#198754" }
+    ] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+  });
+})();
+</script>
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map-common.js' %}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var tabs = document.getElementById("kompTabs");
+  var storeKey = "kompanha-tab-{{ object.pk }}";
+  var map = null;
+
+  function showMap() {
+    {% if object.has_coord %}
+    var el = document.getElementById("detailMap");
+    if (!el || !window.L || !window.MapCommon) return;
+    if (map) { map.invalidateSize(); return; }
+
+    // Create the map only once its tab is visible, so it gets the right size
+    var pos = [{{ object.latitude|unlocalize }}, {{ object.longitude|unlocalize }}];
+    map = L.map(el).setView(pos, 16);
+    MapCommon.addBaseMap(map);
+    L.marker(pos, { icon: MapCommon.pinIcon() }).addTo(map);
+    {% endif %}
+  }
+
+  tabs.addEventListener("shown.bs.tab", function (event) {
+    var target = event.target.getAttribute("data-bs-target");
+    sessionStorage.setItem(storeKey, target);
+    if (target === "#tab-mapa") showMap();
+  });
+
+  // Reopen the last tab, e.g. after adding or editing a row
+  var saved = sessionStorage.getItem(storeKey);
+  var button = saved && tabs.querySelector('[data-bs-target="' + saved + '"]');
+  if (button && window.bootstrap) bootstrap.Tab.getOrCreateInstance(button).show();
+});
+</script>
 <script src="{% static 'js/quick-add.js' %}"></script>
 {% endblock %}

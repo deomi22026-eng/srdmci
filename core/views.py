@@ -11,7 +11,7 @@ from produsaun.models import Produsaun
 from ekipamentos.models import Ekipamentos
 from kompanha.models import Atividade, Kompanha
 from materia_prima.models import MateriaPrima
-
+from core.finance import chart_data, yearly_summary
 
 class ModuleMixin(LoginRequiredMixin):
     """Hotu view tenke login no hatene menu sidebar ne'ebé ativu."""

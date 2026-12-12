@@ -1,10 +1,11 @@
+from datetime import date
+
 from django import forms
+from django.urls import reverse
 
 from core.forms import BootstrapModelForm
 
 from .models import Atividade, PostuAdministrativo, Kompanha, Negosiante
-from django.urls import reverse
-from datetime import date  
 
 
 class NegosianteForm(BootstrapModelForm):
@@ -27,12 +28,11 @@ class AtividadeForm(BootstrapModelForm):
 
 
 class KompanhaForm(BootstrapModelForm):
-    
     rai = forms.ChoiceField(
-    label="Rai", required=False,
-    choices=Kompanha.RAI_CHOICES,
-    widget=forms.RadioSelect,
-)
+        label="Rai", required=False,
+        choices=Kompanha.RAI_CHOICES,
+        widget=forms.RadioSelect,
+    )
     kons_uma = forms.ChoiceField(
         label="Konstrusaun Uma", required=False,
         choices=Kompanha.KONS_UMA_CHOICES,
@@ -50,7 +50,10 @@ class KompanhaForm(BootstrapModelForm):
             "latitude", "longitude", "obs",
         ]
         widgets = {
-            "tinan": forms.TextInput(attrs={"inputmode": "numeric","maxlength": 4,"pattern": "[0-9]{4}","placeholder": "2020",}),
+            "tinan": forms.TextInput(attrs={
+                "inputmode": "numeric", "maxlength": 4,
+                "pattern": "[0-9]{4}", "placeholder": "2020",
+            }),
             "obs": forms.Textarea(attrs={"rows": 3}),
             "latitude": forms.NumberInput(attrs={"step": "any", "placeholder": "-8.556900"}),
             "longitude": forms.NumberInput(attrs={"step": "any", "placeholder": "125.560300"}),
@@ -78,6 +81,11 @@ class KompanhaForm(BootstrapModelForm):
                 "title": "Rejistu fatin foun",
                 "label": "Postu-Suco",
             },
+            "atividade": {
+                "url": reverse("kompanha:atividade_quick"),
+                "title": "Rejistu atividade foun",
+                "label": "atividade",
+            },
         }
 
     def clean(self):
@@ -90,7 +98,6 @@ class KompanhaForm(BootstrapModelForm):
                     self.LNG_RANGE[0] <= lng <= self.LNG_RANGE[1]):
                 raise forms.ValidationError("Koordenada ne'e iha li'ur husi Timor-Leste.")
         return data
-    
 
     def clean_tinan(self):
         value = (self.cleaned_data.get("tinan") or "").strip()
