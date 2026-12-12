@@ -28,9 +28,17 @@ class DetallaDokumento(models.Model):
     tipu_doc = models.ForeignKey(TipoDokumentu, on_delete=models.PROTECT, verbose_name="Tipu Dokumentu")
     ministeriu = models.CharField("Ministériu", max_length=100, blank=True)
     no_doc = models.CharField(max_length=30, verbose_name="Numeru Dokumento")
-    data_hahu = models.DateField()
+    data_fo_sai = models.DateField()
     data_expira = models.DateField()
     obs = models.TextField(blank=True)
+    
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["kompanha", "tipu_doc"],
+                name="uniq_kompanha_tipu_doc",
+            ),
+        ]
 
     @property
     def is_expired(self):
@@ -42,7 +50,7 @@ class DetallaDokumento(models.Model):
                 raise ValidationError({"ministeriu": "Hakerek ministériu ne'ebé fó dokumentu ne'e."})
             if not self.tipu_doc.presiza_ministeriu:
                 self.ministeriu = ""
-        if self.data_hahu and self.data_expira and self.data_expira < self.data_hahu:
+        if self.data_fo_sai and self.data_expira and self.data_expira < self.data_fo_sai:
             raise ValidationError({"data_expira": "Data expira tenke depois data hahu."})
 
     def __str__(self):

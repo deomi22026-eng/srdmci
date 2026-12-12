@@ -1,15 +1,26 @@
+<style>
+  .sidebar-brand .brand-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+</style>
+
+{% load static %}
 <aside class="sidebar" id="sidebar" aria-label="Menu prinsipál">
   <a class="sidebar-brand" href="{% url 'dashboard' %}">
-    <span class="brand-mark" aria-hidden="true">RK</span>
+    <img class="brand-logo" src="{% static 'images/rdtl.webp' %}" alt="Logo RDTL" width="40" height="40">
     <span class="brand-text">
-      <strong>Rejistu Kompañia</strong>
-      <small>Kompañia no matéria prima</small>
+      <strong>SRDI MCI-Covalima</strong>
+      <small>Ministeiru Comercio e Industria</small>
     </span>
   </a>
 
   <nav class="sidebar-nav">
     <a class="nav-item{% if menu == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}">
-      <i class="bi bi-grid-1x2"></i>Painél
+      <i class="bi bi-grid-1x2"></i>Dashboard
     </a>
 
     <p class="nav-group">Rejistu</p>
@@ -24,6 +35,9 @@
     </a>
     <a class="nav-item{% if menu == 'produsaun' %} active{% endif %}" href="{% url 'produsaun:list' %}">
       <i class="bi bi-boxes"></i>Produsaun
+    </a>
+    <a class="nav-item{% if menu == 'produsaun' %} active{% endif %}" href="{% url 'produsaun:list' %}">
+      <i class="bi bi-boxes"></i>Relatorio
     </a>
 
     <p class="nav-group">Dadus baze</p>

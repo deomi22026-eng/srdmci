@@ -1,7 +1,20 @@
+<style>
+  .doc-sticky-head {
+    position: sticky;
+    top: var(--doc-sticky-top, 0px);
+    z-index: 1020;
+    background: var(--bs-body-bg, #fff);
+    padding: .75rem 0;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+  }
+</style>
+
 <div class="panel-body border-top">
-  <div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex justify-content-between align-items-center doc-sticky-head">
     <h3 class="h6 mb-0">Dokumentu kompañia</h3>
-    <button type="button" class="btn btn-outline-primary btn-sm" id="docAdd">
+    <button type="button" class="btn btn-outline-primary btn-sm" id="docAdd"
+            data-available="{{ formset.empty_form.fields.tipu_doc.queryset.count }}">
       <i class="bi bi-plus-lg"></i> Aumenta dokumentu
     </button>
   </div>
@@ -17,3 +30,63 @@
     {% include "partials/_doc_row.html" with f=formset.empty_form %}
   </template>
 </div>
+
+<script>
+(function () {
+  const rows = document.getElementById("docRows");
+  const addBtn = document.getElementById("docAdd");
+  if (!rows || !addBtn) return;
+
+  const prefix = rows.dataset.prefix;
+  const available = parseInt(addBtn.dataset.available || "0", 10);
+  const typeSelects = () => [...rows.querySelectorAll(`select[name^="${prefix}-"][name$="-tipu_doc"]`)];
+
+  const field = (sel, suffix) =>
+    rows.querySelector(`[name="${sel.name.replace("-tipu_doc", "-" + suffix)}"]`);
+
+  const isDeleted = sel => {
+    const del = field(sel, "DELETE");
+    return !!(del && del.checked);
+  };
+  const isNewRow = sel => {
+    const id = field(sel, "id");
+    return !(id && id.value);
+  };
+
+  function refresh() {
+    const sels = typeSelects();
+
+    // Types currently chosen in any row that is not being deleted
+    const taken = new Set();
+    sels.forEach(s => { if (s.value && !isDeleted(s)) taken.add(s.value); });
+
+    sels.forEach(s => {
+      [...s.options].forEach(o => {
+        if (!o.value) return;
+        const hide = taken.has(o.value) && o.value !== s.value;
+        o.disabled = hide;
+        o.hidden = hide;
+      });
+    });
+
+    // Hide the add button when every unused type already has a new row
+    const newRows = sels.filter(s => isNewRow(s) && !isDeleted(s)).length;
+    addBtn.style.display = newRows >= available ? "none" : "";
+  }
+
+  // Safety net: never let the add handler run when nothing is left to add
+  addBtn.addEventListener("click", e => {
+    const newRows = typeSelects().filter(s => isNewRow(s) && !isDeleted(s)).length;
+    if (newRows >= available) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+
+  rows.addEventListener("change", e => {
+    if (e.target.matches('select[name$="-tipu_doc"], input[name$="-DELETE"]')) refresh();
+  });
+
+  // Runs after your existing code adds or removes a row
+  new MutationObserver(refresh).observe(rows, { childList: true, subtree: true });
+
+  refresh();
+})();
+</script>

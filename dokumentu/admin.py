@@ -12,7 +12,7 @@ class TipoDokumentuAdmin(admin.ModelAdmin):
 
 @admin.register(DetallaDokumento)
 class DetallaDokumentoAdmin(admin.ModelAdmin):
-    list_display = ("kompanha", "tipu_doc", "ministeriu", "no_doc", "data_hahu", "data_expira")
+    list_display = ("kompanha", "tipu_doc", "ministeriu", "no_doc", "data_fo_sai", "data_expira")
     list_filter = ("tipu_doc",)
     search_fields = ("no_doc", "ministeriu", "kompanha__naran_kompanha")
     autocomplete_fields = ("kompanha",)
