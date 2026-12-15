@@ -39,14 +39,14 @@ class BootstrapModelForm(forms.ModelForm):
 
 class LoginForm(AuthenticationForm):
     error_messages = {
-        "invalid_login": "Naran uza-na'in ka liafuan-pase la loos.",
+        "invalid_login": "Username ka password la loos.",
         "inactive": "Konta ne'e la ativu.",
     }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["username"].label = "Naran uza-na'in"
-        self.fields["password"].label = "Liafuan-pase"
+        self.fields["username"].label = "Username"
+        self.fields["password"].label = "Password"
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-control"
             field.error_messages["required"] = REQUIRED
