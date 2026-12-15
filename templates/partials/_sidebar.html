@@ -63,8 +63,10 @@
 
   <div class="sidebar-foot">
     <div class="sidebar-user">
+      <a class="sidebar-user" href="{% url 'profile' %}">
       <i class="bi bi-person-circle"></i>
       <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+    </a>
     </div>
     {% if request.user.is_staff %}
     <a class="nav-item" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock"></i>Admin Django</a>

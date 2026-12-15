@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import messages
-from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import get_user_model, update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.models import Group
 from django.contrib.messages.views import SuccessMessageMixin
@@ -231,3 +231,73 @@ class UserCreateView(DiretorRequiredMixin, ModuleMixin, CreateView):
         self.object = user
         messages.success(self.request, f"{role} '{user.username}' aumenta ona.")
         return redirect(self.request.path)
+
+
+# ───────────── Perfil: uzuáriu hotu troka nia an rasik ─────────────
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ("username", "first_name", "last_name", "email")
+        labels = {
+            "username": "Naran uzuáriu",
+            "first_name": "Naran uluk",
+            "last_name": "Naran ikus",
+            "email": "Email",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"
+
+
+class StyledPasswordChangeForm(PasswordChangeForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["old_password"].label = "Password atuál"
+        self.fields["new_password1"].label = "Password foun"
+        self.fields["new_password2"].label = "Konfirma password foun"
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"
+
+
+class ProfileView(ModuleMixin, TemplateView):
+    """Pájina ida ho form rua: profile/username no password. Role la bele troka iha ne'e."""
+
+    template_name = "core/profile.html"
+    menu = "profile"
+    page_title = "Perfil"
+
+    def build_forms(self, data=None, action=None):
+        # Uza instansia foun ba form profile: karik invalid, request.user la muda.
+        fresh = User.objects.get(pk=self.request.user.pk)
+        profile = ProfileForm(data if action == "profile" else None, instance=fresh)
+        password = StyledPasswordChangeForm(
+            self.request.user, data if action == "password" else None
+        )
+        return profile, password
+
+    def get_context_data(self, **kwargs):
+        if "profile_form" not in kwargs or "password_form" not in kwargs:
+            profile, password = self.build_forms()
+            kwargs.setdefault("profile_form", profile)
+            kwargs.setdefault("password_form", password)
+        return super().get_context_data(**kwargs)
+
+    def post(self, request, *args, **kwargs):
+        action = request.POST.get("action")
+        profile, password = self.build_forms(request.POST, action)
+
+        if action == "profile" and profile.is_valid():
+            profile.save()
+            messages.success(request, "Perfil atualiza ona ho susesu.")
+            return redirect(request.path)
+
+        if action == "password" and password.is_valid():
+            user = password.save()
+            update_session_auth_hash(request, user)  # la sai husi sesaun
+            messages.success(request, "Password troka ona ho susesu.")
+            return redirect(request.path)
+
+        ctx = self.get_context_data(profile_form=profile, password_form=password)
+        return self.render_to_response(ctx)
