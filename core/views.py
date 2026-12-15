@@ -1,17 +1,54 @@
+from django import forms
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.models import Group
 from django.contrib.messages.views import SuccessMessageMixin
-from django.db.models import Count, DecimalField, F, Q, Sum
-from django.db.models.deletion import ProtectedError
+from django.db import transaction
 from django.db.models import Count, Q, Sum
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import redirect
 from django.views.generic import CreateView, DeleteView, ListView, TemplateView, UpdateView
-from produsaun.models import Produsaun
 
+from core.finance import chart_data, yearly_summary
 from ekipamentos.models import Ekipamentos
 from kompanha.models import Atividade, Kompanha
 from materia_prima.models import MateriaPrima
-from core.finance import chart_data, yearly_summary
+from produsaun.models import Produsaun
+
+User = get_user_model()
+
+# ───────────── Role: Diretor no Staf ─────────────
+# Superuser = Admin: kontrola totál (aumenta, edita, hamoos, uzuáriu, relatóriu) no tama Django admin.
+# Diretor   = membru grupu "Diretor": buat hanesan Admin iha aplikasaun, maibé labele tama
+#             Django admin (is_staff = False).
+# Staf      = uzuáriu seluk hotu (grupu "Staf"): hare no aumenta deit.
+DIRETOR = "Diretor"
+STAF = "Staf"
+
+
+def is_diretor(user):
+    """True ba Admin (superuser) no Diretor: sira bele edita, hamoos, relatóriu no uzuáriu."""
+    if not user.is_authenticated:
+        return False
+    if not hasattr(user, "_is_diretor"):
+        user._is_diretor = user.is_superuser or user.groups.filter(name=DIRETOR).exists()
+    return user._is_diretor
+
+
+class DiretorRequiredMixin(UserPassesTestMixin):
+    """Diretor deit. Staf hetan mensajen no fila ba pájina prinsipál."""
+
+    def test_func(self):
+        return is_diretor(self.request.user)
+
+    def handle_no_permission(self):
+        if self.request.user.is_authenticated:
+            messages.error(self.request, "Asaun ne'e ba Diretor deit.")
+            return redirect("/")
+        return super().handle_no_permission()
+
 
 class ModuleMixin(LoginRequiredMixin):
     """Hotu view tenke login no hatene menu sidebar ne'ebé ativu."""
@@ -23,6 +60,7 @@ class ModuleMixin(LoginRequiredMixin):
         ctx = super().get_context_data(**kwargs)
         ctx["menu"] = self.menu
         ctx["page_title"] = self.page_title
+        ctx["is_diretor"] = is_diretor(self.request.user)
         return ctx
 
 
@@ -53,14 +91,20 @@ class SearchListView(ModuleMixin, ListView):
 
 
 class CreateRecordView(ModuleMixin, SuccessMessageMixin, CreateView):
+    """Aumenta: Diretor no Staf bele."""
+
     success_message = "Dadus rai ona ho susesu."
 
 
-class UpdateRecordView(ModuleMixin, SuccessMessageMixin, UpdateView):
+class UpdateRecordView(DiretorRequiredMixin, ModuleMixin, SuccessMessageMixin, UpdateView):
+    """Edita: Diretor deit."""
+
     success_message = "Dadus atualiza ona ho susesu."
 
 
-class DeleteRecordView(ModuleMixin, DeleteView):
+class DeleteRecordView(DiretorRequiredMixin, ModuleMixin, DeleteView):
+    """Hamoos: Diretor deit."""
+
     def form_valid(self, form):
         success_url = self.get_success_url()
         try:
@@ -75,11 +119,7 @@ class DeleteRecordView(ModuleMixin, DeleteView):
         return redirect(success_url)
 
 
-def _total(model, unit_field):
-    expr = Sum(F(unit_field) * F("presu"), output_field=DecimalField(max_digits=20, decimal_places=2))
-    return model.objects.aggregate(t=expr)["t"] or 0
-
-
+# ───────────── Dashboard ─────────────
 class DashboardView(ModuleMixin, TemplateView):
     template_name = "core/dashboard.html"
     menu = "dashboard"
@@ -87,19 +127,107 @@ class DashboardView(ModuleMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        stats = list(Atividade.objects.annotate(total=Count("kompanha")).order_by("-total", "atividade")[:6])
-        peak = max((a.total for a in stats), default=0) or 1
-        for a in stats:
-            a.pct = round(a.total * 100 / peak)
+
+        value = self.request.GET.get("tinan", "")
+        tinan = int(value) if value.isdecimal() else None
+        filtro = {"tinan": tinan} if tinan else {}
+
+        summary = yearly_summary()
+        rows = [r for r in summary if not tinan or r["tinan"] == tinan]
+        total_gastu = sum(r["gastu"] for r in rows)
+        total_balansu = sum(r["balansu"] for r in rows)
+
+        ekip = Ekipamentos.objects.filter(**filtro)
+        mat = MateriaPrima.objects.filter(**filtro)
+        prod = Produsaun.objects.filter(**filtro)
+
         ctx.update(
+            tinan=tinan,
+            years=[r["tinan"] for r in summary],
+            balansu_chart=chart_data(summary),
+            total_gastu=total_gastu,
+            total_balansu=total_balansu,
             total_kompanha=Kompanha.objects.count(),
-            total_ekipamentu=Ekipamentos.objects.count(),
-            total_materia=MateriaPrima.objects.count(),
-            valor_ekipamentu=Ekipamentos.objects.aggregate(t=Sum("total_ano"))["t"] or 0,
-            valor_materia=MateriaPrima.objects.aggregate(t=Sum("total_prod_ano"))["t"] or 0,
-            total_produsaun=Produsaun.objects.count(),
-            valor_produsaun=Produsaun.objects.aggregate(t=Sum("total_prod_ano"))["t"] or 0,
+            total_ekipamentu=ekip.count(),
+            total_materia=mat.count(),
+            total_produsaun=prod.count(),
+            valor_ekipamentu=ekip.aggregate(t=Sum("total_ano"))["t"] or 0,
+            valor_materia=mat.aggregate(t=Sum("total_prod_ano"))["t"] or 0,
+            valor_produsaun=prod.aggregate(t=Sum("total_prod_ano"))["t"] or 0,
             kompanha_foun=Kompanha.objects.select_related("atividade", "postu_adm").order_by("-id")[:5],
-            atividade_stats=stats,
+            atividade_stats=list(
+                Atividade.objects.annotate(total=Count("kompanha")).order_by("-total", "atividade")[:6]
+            ),
         )
         return ctx
+
+
+# ───────────── Uzuáriu (Staf) — Diretor deit ─────────────
+class StafForm(UserCreationForm):
+    class Meta:
+        model = User
+        fields = ("username", "first_name", "last_name")
+        labels = {
+            "username": "Naran uzuáriu",
+            "first_name": "Naran uluk",
+            "last_name": "Naran ikus",
+        }
+
+    def __init__(self, *args, **kwargs):
+        actor = kwargs.pop("actor", None)
+        super().__init__(*args, **kwargs)
+        self.fields["password1"].label = "Password"
+        self.fields["password2"].label = "Konfirma password"
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"
+        # Admin (superuser) deit bele hili role; Diretor aumenta Staf deit.
+        if actor is not None and actor.is_superuser:
+            self.fields["role"] = forms.ChoiceField(
+                label="Role",
+                choices=[(STAF, "Staf"), (DIRETOR, "Diretor")],
+                initial=STAF,
+                widget=forms.Select(attrs={"class": "form-select"}),
+            )
+
+
+class UserCreateView(DiretorRequiredMixin, ModuleMixin, CreateView):
+    """Lista uzuáriu + form aumenta staf iha pájina ida deit."""
+
+    model = User
+    form_class = StafForm
+    template_name = "core/users.html"
+    menu = "uzuariu"
+    page_title = "Uzuáriu"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        users = User.objects.prefetch_related("groups").order_by("username")
+        for u in users:
+            if u.is_superuser:
+                u.role = "Admin"
+            elif any(g.name == DIRETOR for g in u.groups.all()):
+                u.role = DIRETOR
+            else:
+                u.role = STAF
+        ctx["users"] = users
+        return ctx
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["actor"] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        role = form.cleaned_data.get("role", STAF)
+        if role != STAF and not self.request.user.is_superuser:
+            role = STAF
+        with transaction.atomic():
+            user = form.save(commit=False)
+            user.is_staff = False       # labele tama Django admin
+            user.is_superuser = False
+            user.save()
+            group, _ = Group.objects.get_or_create(name=role)
+            user.groups.add(group)
+        self.object = user
+        messages.success(self.request, f"{role} '{user.username}' aumenta ona.")
+        return redirect(self.request.path)

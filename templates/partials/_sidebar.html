@@ -36,6 +36,7 @@
     <a class="nav-item{% if menu == 'produsaun' %} active{% endif %}" href="{% url 'produsaun:list' %}">
       <i class="bi bi-boxes"></i>Produsaun
     </a>
+
     <p class="nav-group">Relatóriu</p>
     <a class="nav-item{% if menu == 'relatorio' %} active{% endif %}" href="{% url 'relatorio:index' %}">
       <i class="bi bi-file-earmark-bar-graph"></i>Relatóriu
@@ -51,6 +52,13 @@
     <a class="nav-item{% if menu == 'atividade' %} active{% endif %}" href="{% url 'kompanha:atividade_list' %}">
       <i class="bi bi-diagram-3"></i>Atividade
     </a>
+
+    {% if is_diretor %}
+    <p class="nav-group">Administrasaun</p>
+    <a class="nav-item{% if menu == 'uzuariu' %} active{% endif %}" href="{% url 'users' %}">
+      <i class="bi bi-people"></i>Uzuáriu
+    </a>
+    {% endif %}
   </nav>
 
   <div class="sidebar-foot">

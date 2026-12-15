@@ -5,6 +5,7 @@ from django.http import HttpResponse
 from django.views import View
 from django.views.generic import TemplateView
 
+from core.views import DiretorRequiredMixin, is_diretor
 from kompanha.models import Atividade, Kompanha
 
 from . import services
@@ -15,6 +16,8 @@ XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 class RelatorioView(LoginRequiredMixin, TemplateView):
+    """Pájina relatóriu: uzuáriu hotu bele hare. Imprime/Excel ba Diretor deit."""
+
     template_name = "relatorio/index.html"
 
     def get_context_data(self, **kwargs):
@@ -43,6 +46,7 @@ class RelatorioView(LoginRequiredMixin, TemplateView):
         ctx.update(
             menu="relatorio",
             page_title="Relatóriu",
+            is_diretor=is_diretor(self.request.user),
             modules=list(MODULES.values()),
             mod=mod,
             flt=flt,
@@ -54,7 +58,7 @@ class RelatorioView(LoginRequiredMixin, TemplateView):
         return ctx
 
 
-class RelatorioExcelView(LoginRequiredMixin, View):
+class RelatorioExcelView(DiretorRequiredMixin, View):
     def get(self, request):
         mod = get_module(request.GET.get("modul"))
         flt = services.Filters(request.GET)
