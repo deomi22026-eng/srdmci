@@ -23,13 +23,13 @@ User = get_user_model()
 # Superuser = Admin: kontrola totál (aumenta, edita, hamoos, uzuáriu, relatóriu) no tama Django admin.
 # Diretor   = membru grupu "Diretor": buat hanesan Admin iha aplikasaun, maibé labele tama
 #             Django admin (is_staff = False).
-# Staf      = uzuáriu seluk hotu (grupu "Staf"): hare no aumenta deit.
+# Staf      = uzuáriu seluk hotu (grupu "Staf"): hare, aumenta no edita. Labele hamoos.
 DIRETOR = "Diretor"
 STAF = "Staf"
 
 
 def is_diretor(user):
-    """True ba Admin (superuser) no Diretor: sira bele edita, hamoos, relatóriu no uzuáriu."""
+    """True ba Admin (superuser) no Diretor: sira bele hamoos, imprime relatóriu no jere uzuáriu."""
     if not user.is_authenticated:
         return False
     if not hasattr(user, "_is_diretor"):
@@ -96,8 +96,8 @@ class CreateRecordView(ModuleMixin, SuccessMessageMixin, CreateView):
     success_message = "Dadus rai ona ho susesu."
 
 
-class UpdateRecordView(DiretorRequiredMixin, ModuleMixin, SuccessMessageMixin, UpdateView):
-    """Edita: Diretor deit."""
+class UpdateRecordView(ModuleMixin, SuccessMessageMixin, UpdateView):
+    """Edita: Diretor no Staf bele."""
 
     success_message = "Dadus atualiza ona ho susesu."
 
